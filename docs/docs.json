@@ -1,6 +1,7 @@
 {
   "$schema": "https://mintlify.com/docs.json",
   "name": "Cliq",
+  "description": "Open-source, self-hosted affiliate and referral software for startups, with an admin portal, a promoter portal, and a REST API.",
   "theme": "luma",
   "colors": {
     "primary": "#4D5C92",
@@ -11,6 +12,15 @@
   "logo": {
     "light": "/logo/light.svg",
     "dark": "/logo/dark.svg"
+  },
+  "redirects": [
+    {
+      "source": "/introduction",
+      "destination": "/"
+    }
+  ],
+  "contextual": {
+    "options": ["copy", "view", "chatgpt", "claude", "perplexity"]
   },
   "navbar": {
     "primary": {
@@ -31,7 +41,7 @@
           {
             "group": "Get Started",
             "pages": [
-              "introduction",
+              "index",
               "quickstart",
               "concepts"
             ]

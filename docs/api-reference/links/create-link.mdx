@@ -1,7 +1,7 @@
 ---
-title: "Create a Referral Link for a Promoter — Cliq API"
+title: "Create a Referral Link for a Promoter"
 sidebarTitle: "Create Link"
-description: "POST /api/programs/:program_id/promoters/:promoter_id/links — Create a new referral link with a unique ref_val used to attribute signups and purchases."
+description: "Create a new referral link with a unique ref_val used to attribute signups and purchases."
 ---
 
 Use this endpoint to create a new referral link for a promoter within a program. Each link has a unique `ref_val` — the referral code that is passed to `POST /api/signups` and `POST /api/purchases` to attribute conversions back to the correct promoter. A promoter can hold multiple active links, enabling campaign-level tracking.

@@ -1,7 +1,7 @@
 ---
-title: "Delete (Soft-Delete) a Referral Link — Cliq API"
+title: "Archive a Referral Link"
 sidebarTitle: "Delete Link"
-description: "PATCH /api/programs/:program_id/promoters/:promoter_id/links/:link_id — Soft-delete a referral link, archiving it so existing conversion history is preserved."
+description: "Archive a referral link so that it no longer accepts conversions. Existing conversion history is preserved."
 ---
 
 Use this endpoint to soft-delete a referral link belonging to a promoter within a program. Unlike a hard delete, this operation marks the link as archived rather than permanently removing it from the database, ensuring that historical conversion records tied to the link's `ref_val` remain intact and auditable.

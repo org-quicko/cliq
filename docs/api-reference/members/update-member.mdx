@@ -1,7 +1,7 @@
 ---
-title: "Update Member — Modify a Member's Profile Information"
+title: "Update a Member Profile"
 sidebarTitle: "Update Member"
-description: "Update a member's profile details such as name, email, or password within a Cliq program. All fields are optional. Requires the member's own Bearer token or a program API key."
+description: "Update a member's name, email, or password in a Cliq program. All fields are optional. Requires the member's own Bearer token or a program API key."
 ---
 
 The Update Member endpoint modifies the profile of an existing member within a program. All fields are optional — only the fields you include in the request body will be updated. To change the member's password, supply both `current_password` and `new_password`. Update permission on the `Member` resource is required.

@@ -6,7 +6,7 @@ The source of the Cliq documentation site, built with [Mintlify](https://mintlif
 
 ```text
 docs/
-├── index.mdx, introduction.mdx, quickstart.mdx, concepts.mdx
+├── index.mdx, quickstart.mdx, concepts.mdx
 ├── configuration/     # Environment variables and authentication
 ├── events/            # Webhook event reference
 ├── api-reference/     # API endpoint reference

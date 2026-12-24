@@ -48,6 +48,8 @@ Most Cliq data belongs to a program:
     | `terms_and_conditions` | string | Optional Terms that a promoter accepts when registering for the program |
 
     Only the platform super admin can create programs, in the admin portal or with `POST /api/programs`. Each new program gets a default circle named `DEFAULT_CIRCLE`.
+
+    **API reference:** [Create a program](/api-reference/programs/create-program), [Program analytics](/api-reference/programs/program-analytics).
   </Accordion>
 
   <Accordion title="User" icon="user">
@@ -61,6 +63,8 @@ Most Cliq data belongs to a program:
     - **Admin** — update the program, manage the team, promoters, links, circles, functions, webhooks, and API keys.
     - **Editor** — view program data and manage links, circles, functions, and webhooks.
     - **Viewer** — read-only access.
+
+    **API reference:** [Invite a user](/api-reference/users/invite-user), [User login](/api-reference/users/user-login).
   </Accordion>
 
   <Accordion title="Promoter" icon="megaphone">
@@ -83,6 +87,8 @@ Most Cliq data belongs to a program:
     <Note>
       Promoters are separate from Users. A promoter logs into the **promoter portal** via a Member account; a user logs into the admin portal or calls the API.
     </Note>
+
+    **API reference:** [Create a promoter](/api-reference/promoters/create-promoter), [Register a promoter](/api-reference/promoters/register-promoter).
   </Accordion>
 
   <Accordion title="Member" icon="users">
@@ -91,12 +97,16 @@ Most Cliq data belongs to a program:
     A promoter can have several members. Each has a role: **admin** (manages the promoter, team, links, API keys, and webhooks), **editor** (manages links and promoter webhooks), or **viewer** (read-only). Within one program, a member can be active in only one promoter.
 
     Members sign up with `POST /api/programs/:program_id/members/signup` or in the promoter portal, and log in with `POST /api/programs/:program_id/members/login`. A promoter admin or program admin can add a member to a promoter with `POST /api/programs/:program_id/promoters/:promoter_id/members`.
+
+    **API reference:** [Member signup](/api-reference/members/member-signup), [Add a member](/api-reference/members/invite-member).
   </Accordion>
 
   <Accordion title="Circle" icon="circle-dot">
     A **Circle** is a named group of promoters within a program. Every function belongs to a circle, and it runs only for promoters in that circle. Circles let you apply different commission rules to different groups of affiliates.
 
     Every program starts with `DEFAULT_CIRCLE`, which registered promoters join unless another circle is given. For example, you can add a `"VIP"` circle with a higher commission rate, and use a `switch_circle` function to move a promoter there when they reach a milestone.
+
+    **API reference:** [Create a circle](/api-reference/circles/create-circle), [Add promoters to a circle](/api-reference/circles/add-promoter-to-circle).
   </Accordion>
 
   <Accordion title="Link" icon="link">
@@ -115,6 +125,8 @@ Most Cliq data belongs to a program:
     Every signup and purchase conversion must include the `ref_val` of the link that originated the referral. Cliq uses this value to look up the link and its promoter.
 
     Create links with `POST /api/programs/:program_id/promoters/:promoter_id/links` after the promoter has registered. A promoter can have multiple links — useful for tracking performance across different channels (email, Twitter, blog, etc.).
+
+    **API reference:** [Create a referral link](/api-reference/links/create-link), [Link analytics](/api-reference/promoters/promoter-links).
   </Accordion>
 
   <Accordion title="Function" icon="function">
@@ -144,6 +156,8 @@ Most Cliq data belongs to a program:
     A percentage commission is calculated on the purchase amount. A percentage commission on a signup is zero.
 
     Every matching function runs. Commission functions run first, then circle switches.
+
+    **API reference:** [Create a commission function](/api-reference/functions/create-function).
   </Accordion>
 
   <Accordion title="Contact" icon="address-book">
@@ -162,6 +176,8 @@ Most Cliq data belongs to a program:
     | `last_name` | No | Contact's last name |
     | `external_id` | No | Your system's identifier for this user |
     | `utm_params` | No | UTM parameters of the referral |
+
+    **API reference:** [List program referrals](/api-reference/programs/program-referrals).
   </Accordion>
 
   <Accordion title="Signup" icon="user-plus">
@@ -180,6 +196,8 @@ Most Cliq data belongs to a program:
     ```
 
     Cliq then evaluates the `signup` functions of the promoter's circles.
+
+    **API reference:** [Record a signup](/api-reference/conversions/create-signup).
   </Accordion>
 
   <Accordion title="Purchase" icon="credit-card">
@@ -198,6 +216,8 @@ Most Cliq data belongs to a program:
     ```
 
     Cliq then evaluates the `purchase` functions of the promoter's circles.
+
+    **API reference:** [Record a purchase](/api-reference/conversions/create-purchase).
   </Accordion>
 
   <Accordion title="Commission" icon="coins">
@@ -212,6 +232,8 @@ Most Cliq data belongs to a program:
     <Note>
       Cliq calculates commission amounts based on the rules defined in your Functions. The actual payout process (bank transfer, PayPal, etc.) is handled outside of Cliq.
     </Note>
+
+    **API reference:** [List program commissions](/api-reference/programs/program-commissions), [Download the program report](/api-reference/programs/program-report).
   </Accordion>
 
   <Accordion title="Webhook" icon="satellite-dish">
@@ -225,6 +247,8 @@ Most Cliq data belongs to a program:
     <Tip>
       Use a service like [webhook.site](https://webhook.site) to inspect incoming payloads during development before wiring up your production endpoint.
     </Tip>
+
+    **API reference:** [Create a program webhook](/api-reference/webhooks/create-webhook), [Create a promoter webhook](/api-reference/webhooks/create-promoter-webhook). See also [Webhooks and events](/events/overview).
   </Accordion>
 
 </AccordionGroup>

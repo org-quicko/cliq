@@ -1,7 +1,7 @@
 ---
-title: "Delete a Promoter from a Program — Cliq API Reference"
+title: "Delete a Promoter from a Program"
 sidebarTitle: "Delete Promoter"
-description: "DELETE /api/programs/:program_id/promoters/:promoter_id — Archive a promoter and delete its only admin member. Requires a Bearer Token or program API key."
+description: "Archive a promoter and delete its only admin member. Requires a Bearer Token or program API key."
 ---
 
 Use this endpoint to retire a promoter. The promoter is not erased: its `status` becomes `archived`, and its admin **member account is deleted**. Deletion is refused while the promoter has more than one member (removed members still count), or has no admin member.

@@ -1,7 +1,7 @@
 ---
-title: "Add Promoters to a Circle — Cliq API Reference"
+title: "Add Promoters to a Circle"
 sidebarTitle: "Add Promoters"
-description: "POST /api/programs/:program_id/circles/:circle_id/promoters — Assign one or more promoters to a circle to apply its commission rules to them."
+description: "Assign one or more promoters to a circle to apply its commission rules to them."
 ---
 
 Use this endpoint to add one or more promoters to a specific circle within a program. Supplying an array of promoter UUIDs adds those promoters to the circle, which makes the circle's functions apply to their conversions. A promoter can belong to more than one circle. Adding them to a circle does not remove them from any other circle. To move a promoter, also [remove them](/api-reference/circles/remove-promoter-from-circle) from the old circle.
