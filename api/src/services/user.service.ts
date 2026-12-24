@@ -1,6 +1,6 @@
 import { BadRequestException, ConflictException, forwardRef, Inject, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, EntityNotFoundError, DataSource, ILike } from 'typeorm';
+import { Repository, EntityNotFoundError, DataSource, ILike, In } from 'typeorm';
 import { SignUpUserDto, UpdateUserDto } from '../dtos';
 import { ProgramUser, User } from '../entities';
 import { UserConverter } from '../converters/user.converter';import { UserPaginatedConverter } from '../converters/userPaginated.converter';import { userRoleEnum, statusEnum } from 'src/enums';
@@ -247,47 +247,15 @@ export class UserService {
 	private async canLeaveProgram(programId: string, userId: string) {
 		this.logger.info(`START: canLeaveProgram service`);
 
-		const adminResult = await this.programUserRepository.find({
-			where: {
-				programId,
-				role: userRoleEnum.ADMIN,
-			}
+		const activeAdmins = await this.programUserRepository.findBy({
+			programId,
+			role: In([userRoleEnum.ADMIN, userRoleEnum.SUPER_ADMIN]),
+			status: statusEnum.ACTIVE,
 		});
 
-		const superAdminResult = await this.programUserRepository.findOne({
-			where: {
-				programId,
-				role: userRoleEnum.SUPER_ADMIN
-			}
-		});
-
-		let canLeave = true;
-
-		if (adminResult.length > 1) {
-			canLeave = true;
-		}
-		else if (adminResult.length === 0) {
-
-			// only super admin is left
-			if (superAdminResult) {
-				canLeave = true;
-			} else {
-				canLeave = false;
-			}
-		}
-		// at least 1 admin is present
-		else if (adminResult.length === 1) {
-			if (adminResult[0].userId === userId) {
-
-				// no super admin, and the user is the only remaining admin => cannot leave the program
-				if (!superAdminResult) {
-					canLeave = false;
-				}
-			} else {
-				// this user ain't the admin, can leave 
-				canLeave = true;
-			}
-		}
+		// The last active admin or super admin must stay. Anyone else can leave.
+		const canLeave =
+			activeAdmins.length !== 1 || activeAdmins[0].userId !== userId;
 
 		this.logger.info(`END: canLeaveProgram service`);
 		return canLeave;
