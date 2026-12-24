@@ -5,6 +5,8 @@
 - This is the documentation site for Cliq, a self-hosted affiliate platform, built on [Mintlify](https://mintlify.com)
 - Pages are MDX files with YAML frontmatter
 - Configuration lives in `docs.json`
+- Endpoint pages are generated from `openapi.json`. Do not write MDX pages for endpoints
+- Copy response examples in `openapi.json` from a running API. Do not invent them
 - The code in `../api` and `../frontend` is the source of truth. Check behaviour there before you document it
 
 ## Terminology

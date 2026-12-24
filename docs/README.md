@@ -9,11 +9,14 @@ docs/
 ├── index.mdx, quickstart.mdx, concepts.mdx
 ├── configuration/     # Environment variables and authentication
 ├── events/            # Webhook event reference
-├── api-reference/     # API endpoint reference
+├── api-reference/     # API overview
+├── openapi.json       # Source of every API endpoint page
 └── docs.json
 ```
 
 A new page appears in the site only after you add it to `navigation` in `docs.json`.
+
+Mintlify makes the endpoint pages from `openapi.json`. When an endpoint changes, edit `openapi.json`. For a new endpoint, also add its method and path to `navigation`. Restart `mint dev` if a page does not show the change.
 
 ## Preview locally
 

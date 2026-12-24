@@ -84,7 +84,9 @@ Cliq is a self-hosted affiliate software solution designed for startups. It enab
 
 ## Resources 📦
 
-The `resources/json/` directory contains the OpenAPI specification (`openapi.json`), and Postman collections with their test case data.
+The OpenAPI specification is in `docs/openapi.json`. The documentation site makes the API reference from it.
+
+The `resources/json/` directory contains Postman collections with their test case data.
 
 
 ## Getting Started 🏁
