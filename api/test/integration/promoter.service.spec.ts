@@ -48,8 +48,6 @@ const UNKNOWN_ID = '00000000-0000-0000-0000-000000000000';
  *    reactivation-of-a-removed-member branches are exercised.
  *  - removeMember silently no-ops for a mismatched promoter/member pair
  *    (issue 30) — not asserted either way here.
- *  - getCommissionsReport/streamCommissions crashes on `c.external_id`
- *    (issue 35) — not called.
  */
 describe('PromoterService', () => {
 	let app: INestApplication;

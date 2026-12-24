@@ -28,7 +28,14 @@ import {
 	trackEventListeners,
 	workbookTable,
 } from '../support/conversion-helpers';
-import { Link, Member, Program, Promoter, User } from '../../src/entities';
+import {
+	Commission,
+	Link,
+	Member,
+	Program,
+	Promoter,
+	User,
+} from '../../src/entities';
 import { commissionTypeEnum, triggerEnum, userRoleEnum } from '../../src/enums';
 import { MaterializedViewRefreshService } from '../../src/services/materializedViewRefresh.service';
 
@@ -680,6 +687,41 @@ describe('conversion listings and reports (e2e)', () => {
 					['item-1', 200],
 					['item-2', 50],
 				]),
+			);
+		});
+
+		it('streams commissions as CSV', async () => {
+			const s = await seedActivity();
+			const commissions = await dataSource
+				.getRepository(Commission)
+				.findBy({ promoterId: s.a.promoter.promoterId });
+
+			const response = await request(app.getHttpServer())
+				.get(url(promoterPath(s, s.a, 'reports/commissions')))
+				.set(...asMember(app, s.a.member))
+				.set(SHEET_JSON)
+				.expect(200);
+
+			expectCsvAttachment(response, 'Commissions Report.csv');
+			const rows = parseCsv(response.text);
+			expect(commissions.length).toBeGreaterThan(0);
+			expect(rows).toHaveLength(commissions.length);
+			expect(
+				rows.map((r) => [
+					r.commission_id,
+					r.type,
+					r.reference_id,
+					Number(r.commission),
+				]),
+			).toEqual(
+				expect.arrayContaining(
+					commissions.map((c) => [
+						c.commissionId,
+						c.conversionType,
+						c.referenceId,
+						Number(c.amount),
+					]),
+				),
 			);
 		});
 
