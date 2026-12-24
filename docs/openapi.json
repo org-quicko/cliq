@@ -2375,7 +2375,7 @@
                   "value": {
                     "ref_val": "ava-instagram",
                     "email": "olivia.park@example.com",
-                    "amount": 19.99,
+                    "amount": 2000,
                     "item_id": "monthly-premium-plan"
                   }
                 },
@@ -2386,8 +2386,8 @@
                     "first_name": "Noah",
                     "last_name": "Reed",
                     "external_id": "ord_58211",
-                    "phone": "14155550123",
-                    "amount": 149,
+                    "phone": "919876543210",
+                    "amount": 14900,
                     "item_id": "annual-premium-plan",
                     "utm_params": {
                       "utm_source": "instagram",
@@ -2495,7 +2495,7 @@
                       "data": {
                         "purchase_id": "3f3c440e-2195-4ec2-9103-933d86f6506d",
                         "link_id": "67df4158-5397-450e-817c-aca17808fa4b",
-                        "amount": 19.99,
+                        "amount": 2000,
                         "email": "olivia.park@example.com",
                         "first_name": null,
                         "last_name": null,
@@ -2516,11 +2516,11 @@
                       "data": {
                         "purchase_id": "4577159a-e1bc-4030-855d-0e9527e17492",
                         "link_id": "67df4158-5397-450e-817c-aca17808fa4b",
-                        "amount": 149,
+                        "amount": 14900,
                         "email": "noah.reed@example.com",
                         "first_name": "Noah",
                         "last_name": "Reed",
-                        "phone": "14155550123",
+                        "phone": "919876543210",
                         "item_id": "annual-premium-plan",
                         "utm_params": {
                           "utm_source": "instagram",
@@ -2715,7 +2715,7 @@
                     "first_name": "Noah",
                     "last_name": "Reed",
                     "external_id": "usr_10482",
-                    "phone": "14155550123",
+                    "phone": "919876543210",
                     "utm_params": {
                       "utm_source": "instagram",
                       "utm_medium": "social",
@@ -2835,7 +2835,7 @@
                           "utm_medium": "social",
                           "utm_campaign": "spring_challenge"
                         },
-                        "phone": "14****23",
+                        "phone": "91****10",
                         "promoter_id": "7be70feb-f87f-462a-b222-de6e84f445e0",
                         "created_at": "2026-12-09T16:31:00.247Z",
                         "updated_at": "2026-12-09T16:31:00.247Z"
@@ -3037,7 +3037,7 @@
                         "condition": {
                           "parameter": "revenue",
                           "operator": "greater_than_or_equal_to",
-                          "value": 9
+                          "value": 900
                         }
                       }
                     ]
@@ -3053,7 +3053,7 @@
                     "effect": {
                       "commission": {
                         "commission_type": "fixed",
-                        "commission_value": 5
+                        "commission_value": 500
                       }
                     }
                   }
@@ -3197,7 +3197,7 @@
                             "condition": {
                               "parameter": "revenue",
                               "operator": "greater_than_or_equal_to",
-                              "value": 9
+                              "value": 900
                             }
                           }
                         ],
@@ -3221,7 +3221,7 @@
                         "effect": {
                           "commission": {
                             "commission_type": "fixed",
-                            "commission_value": 5
+                            "commission_value": 500
                           }
                         },
                         "conditions": [],
@@ -3561,7 +3561,7 @@
                             "condition": {
                               "parameter": "revenue",
                               "operator": "greater_than_or_equal_to",
-                              "value": 9
+                              "value": 900
                             }
                           }
                         ],
@@ -3579,7 +3579,7 @@
                         "effect": {
                           "commission": {
                             "commission_type": "fixed",
-                            "commission_value": 5
+                            "commission_value": 500
                           }
                         },
                         "conditions": [],
@@ -3928,7 +3928,7 @@
                         "condition": {
                           "parameter": "revenue",
                           "operator": "greater_than_or_equal_to",
-                          "value": 9
+                          "value": 900
                         }
                       }
                     ],
@@ -8007,8 +8007,8 @@
                             ],
                             "rows": [
                               [
-                                337.98,
-                                105.6,
+                                33800,
+                                10560,
                                 4,
                                 4
                               ]
@@ -8034,8 +8034,8 @@
                                 "2026-12-07",
                                 0,
                                 0,
-                                2,
-                                2,
+                                200,
+                                200,
                                 0,
                                 1
                               ],
@@ -8043,8 +8043,8 @@
                                 "2026-12-10",
                                 0,
                                 0,
-                                2,
-                                2,
+                                200,
+                                200,
                                 0,
                                 1
                               ],
@@ -8052,45 +8052,45 @@
                                 "2026-12-12",
                                 0,
                                 0,
-                                2,
-                                2,
+                                200,
+                                200,
                                 0,
                                 1
                               ],
                               [
                                 "2026-12-16",
-                                19.99,
+                                2000,
                                 1,
-                                6,
-                                2,
-                                4,
+                                600,
+                                200,
+                                400,
                                 1
                               ],
                               [
                                 "2026-12-17",
-                                149,
+                                14900,
                                 1,
-                                44.8,
+                                4480,
                                 0,
-                                44.8,
+                                4480,
                                 0
                               ],
                               [
                                 "2026-12-20",
-                                19.99,
+                                2000,
                                 1,
-                                4,
+                                400,
                                 0,
-                                4,
+                                400,
                                 0
                               ],
                               [
                                 "2026-12-22",
-                                149,
+                                14900,
                                 1,
-                                44.8,
+                                4480,
                                 0,
-                                44.8,
+                                4480,
                                 0
                               ]
                             ]
@@ -8273,70 +8273,70 @@
                     {
                       "commission_id": "1d74c647-2124-4783-9351-080f89974096",
                       "conversion_type": "signup",
-                      "amount": 2,
+                      "amount": 200,
                       "created_at": "2026-12-06T15:38:59.740Z",
                       "updated_at": "2026-12-06T15:38:59.740Z"
                     },
                     {
                       "commission_id": "c6718abd-ba66-4419-9add-21e262106acc",
                       "conversion_type": "purchase",
-                      "amount": 4,
+                      "amount": 400,
                       "created_at": "2026-12-15T21:37:02.094Z",
                       "updated_at": "2026-12-15T21:37:02.094Z"
                     },
                     {
                       "commission_id": "34f121df-f797-4adf-9d4b-f7a476e6b2a0",
                       "conversion_type": "signup",
-                      "amount": 2,
+                      "amount": 200,
                       "created_at": "2026-12-09T16:31:00.255Z",
                       "updated_at": "2026-12-09T16:31:00.255Z"
                     },
                     {
                       "commission_id": "faaf85a9-5d84-4d29-bc06-c0d4cd5b93ca",
                       "conversion_type": "purchase",
-                      "amount": 29.8,
+                      "amount": 2980,
                       "created_at": "2026-12-17T02:55:02.608Z",
                       "updated_at": "2026-12-17T02:55:02.608Z"
                     },
                     {
                       "commission_id": "47a3e91a-ebe1-41d9-b0fd-cb49a538bf99",
                       "conversion_type": "purchase",
-                      "amount": 15,
+                      "amount": 1500,
                       "created_at": "2026-12-17T02:55:02.612Z",
                       "updated_at": "2026-12-17T02:55:02.612Z"
                     },
                     {
                       "commission_id": "8cb97f27-dbc1-4fb5-bf00-79a607955500",
                       "conversion_type": "signup",
-                      "amount": 2,
+                      "amount": 200,
                       "created_at": "2026-12-11T20:02:00.772Z",
                       "updated_at": "2026-12-11T20:02:00.772Z"
                     },
                     {
                       "commission_id": "77b424db-137f-4d7e-9918-10805508052e",
                       "conversion_type": "purchase",
-                      "amount": 4,
+                      "amount": 400,
                       "created_at": "2026-12-20T04:09:03.119Z",
                       "updated_at": "2026-12-20T04:09:03.119Z"
                     },
                     {
                       "commission_id": "f0223880-dba2-47db-8c92-81d2379a8624",
                       "conversion_type": "signup",
-                      "amount": 2,
+                      "amount": 200,
                       "created_at": "2026-12-15T21:37:01.284Z",
                       "updated_at": "2026-12-15T21:37:01.284Z"
                     },
                     {
                       "commission_id": "5bcb8132-c32c-4154-8c3f-fd836e35046c",
                       "conversion_type": "purchase",
-                      "amount": 29.8,
+                      "amount": 2980,
                       "created_at": "2026-12-22T06:55:03.629Z",
                       "updated_at": "2026-12-22T06:55:03.629Z"
                     },
                     {
                       "commission_id": "ba1095d2-442f-4ced-81ed-87453e7b83c0",
                       "conversion_type": "purchase",
-                      "amount": 15,
+                      "amount": 1500,
                       "created_at": "2026-12-22T06:55:03.632Z",
                       "updated_at": "2026-12-22T06:55:03.632Z"
                     }
@@ -8557,7 +8557,7 @@
                     {
                       "purchase_id": "cc690f84-0631-4961-a65f-79a8ccb2527b",
                       "link_id": "e64a249b-977a-4f8c-933c-6f41cbc17896",
-                      "amount": 149,
+                      "amount": 14900,
                       "email": "lucas.gray@example.com",
                       "first_name": "Lucas",
                       "last_name": "Gray",
@@ -8572,7 +8572,7 @@
                     {
                       "purchase_id": "3f3c440e-2195-4ec2-9103-933d86f6506d",
                       "link_id": "67df4158-5397-450e-817c-aca17808fa4b",
-                      "amount": 19.99,
+                      "amount": 2000,
                       "email": "olivia.park@example.com",
                       "first_name": null,
                       "last_name": null,
@@ -8587,11 +8587,11 @@
                     {
                       "purchase_id": "4577159a-e1bc-4030-855d-0e9527e17492",
                       "link_id": "67df4158-5397-450e-817c-aca17808fa4b",
-                      "amount": 149,
+                      "amount": 14900,
                       "email": "noah.reed@example.com",
                       "first_name": "Noah",
                       "last_name": "Reed",
-                      "phone": "14155550123",
+                      "phone": "919876543210",
                       "item_id": "annual-premium-plan",
                       "utm_params": {
                         "utm_medium": "social",
@@ -8606,7 +8606,7 @@
                     {
                       "purchase_id": "4a53c7a4-3bb1-40a7-8b3a-2e7f883a4f03",
                       "link_id": "576f02d6-aa77-463f-85bf-6a5e1d1ac865",
-                      "amount": 19.99,
+                      "amount": 2000,
                       "email": "emma.stone@example.com",
                       "first_name": "Emma",
                       "last_name": "Stone",
@@ -8844,8 +8844,8 @@
                         "promoter_id": "2888641e-f738-47e8-98dd-e2ead726629a",
                         "promoter_name": "Rivera Running Club",
                         "contact_info": "lucas.gray@example.com",
-                        "total_revenue": 149,
-                        "total_commission": 46.8,
+                        "total_revenue": 14900,
+                        "total_commission": 4680,
                         "status": "active",
                         "updated_at": "2026-12-22T06:55:03.632Z"
                       },
@@ -8855,8 +8855,8 @@
                         "promoter_id": "7be70feb-f87f-462a-b222-de6e84f445e0",
                         "promoter_name": "Ava Brooks Fitness",
                         "contact_info": "noah.reed@example.com",
-                        "total_revenue": 149,
-                        "total_commission": 46.8,
+                        "total_revenue": 14900,
+                        "total_commission": 4680,
                         "status": "active",
                         "updated_at": "2026-12-17T02:55:02.612Z"
                       },
@@ -8866,8 +8866,8 @@
                         "promoter_id": "7be70feb-f87f-462a-b222-de6e84f445e0",
                         "promoter_name": "Ava Brooks Fitness",
                         "contact_info": "emma.stone@example.com",
-                        "total_revenue": 19.99,
-                        "total_commission": 6,
+                        "total_revenue": 2000,
+                        "total_commission": 600,
                         "status": "active",
                         "updated_at": "2026-12-20T04:09:03.119Z"
                       },
@@ -8877,8 +8877,8 @@
                         "promoter_id": "7be70feb-f87f-462a-b222-de6e84f445e0",
                         "promoter_name": "Ava Brooks Fitness",
                         "contact_info": "olivia.park@example.com",
-                        "total_revenue": 19.99,
-                        "total_commission": 6,
+                        "total_revenue": 2000,
+                        "total_commission": 600,
                         "status": "active",
                         "updated_at": "2026-12-15T21:37:02.094Z"
                       }
@@ -9013,7 +9013,7 @@
                   "type": "string",
                   "format": "binary"
                 },
-                "example": "promoter_id,promoter_name,total_revenue,total_commission,total_signups,total_purchases\n2888641e-f738-47e8-98dd-e2ead726629a,Rivera Running Club,149,46.8,1,1\n7be70feb-f87f-462a-b222-de6e84f445e0,Ava Brooks Fitness,188.98,58.8,3,3\n"
+                "example": "promoter_id,promoter_name,total_revenue,total_commission,total_signups,total_purchases\n2888641e-f738-47e8-98dd-e2ead726629a,Rivera Running Club,14900,4680,1,1\n7be70feb-f87f-462a-b222-de6e84f445e0,Ava Brooks Fitness,18900,5880,3,3\n"
               }
             }
           },
@@ -9233,7 +9233,7 @@
                         "utm_source": "instagram",
                         "utm_campaign": "spring_challenge"
                       },
-                      "phone": "14****23",
+                      "phone": "91****10",
                       "promoter_id": "7be70feb-f87f-462a-b222-de6e84f445e0",
                       "created_at": "2026-12-09T16:31:00.247Z",
                       "updated_at": "2026-12-09T16:31:00.247Z"
@@ -9842,10 +9842,10 @@
                                 "Ava Brooks Fitness",
                                 3,
                                 3,
-                                188.98,
-                                58.8,
-                                6,
-                                52.8,
+                                18900,
+                                5880,
+                                600,
+                                5280,
                                 "active",
                                 "ava.brooks@example.com"
                               ],
@@ -9855,10 +9855,10 @@
                                 "Rivera Running Club",
                                 1,
                                 1,
-                                149,
-                                46.8,
-                                2,
-                                44.8,
+                                14900,
+                                4680,
+                                200,
+                                4480,
                                 "active",
                                 "diego.rivera@example.com"
                               ]
@@ -10632,10 +10632,10 @@
                                 "Ava Brooks Fitness",
                                 3,
                                 3,
-                                188.98,
-                                58.8,
-                                6,
-                                52.8,
+                                18900,
+                                5880,
+                                600,
+                                5280,
                                 "",
                                 ""
                               ],
@@ -10645,10 +10645,10 @@
                                 "Rivera Running Club",
                                 1,
                                 1,
-                                149,
-                                46.8,
-                                2,
-                                44.8,
+                                14900,
+                                4680,
+                                200,
+                                4480,
                                 "",
                                 ""
                               ]
@@ -10946,49 +10946,49 @@
                         {
                           "commission_id": "77b424db-137f-4d7e-9918-10805508052e",
                           "conversion_type": "purchase",
-                          "amount": 4,
+                          "amount": 400,
                           "created_at": "2026-12-20T04:09:03.119Z",
                           "updated_at": "2026-12-20T04:09:03.119Z"
                         },
                         {
                           "commission_id": "47a3e91a-ebe1-41d9-b0fd-cb49a538bf99",
                           "conversion_type": "purchase",
-                          "amount": 15,
+                          "amount": 1500,
                           "created_at": "2026-12-17T02:55:02.612Z",
                           "updated_at": "2026-12-17T02:55:02.612Z"
                         },
                         {
                           "commission_id": "faaf85a9-5d84-4d29-bc06-c0d4cd5b93ca",
                           "conversion_type": "purchase",
-                          "amount": 29.8,
+                          "amount": 2980,
                           "created_at": "2026-12-17T02:55:02.608Z",
                           "updated_at": "2026-12-17T02:55:02.608Z"
                         },
                         {
                           "commission_id": "c6718abd-ba66-4419-9add-21e262106acc",
                           "conversion_type": "purchase",
-                          "amount": 4,
+                          "amount": 400,
                           "created_at": "2026-12-15T21:37:02.094Z",
                           "updated_at": "2026-12-15T21:37:02.094Z"
                         },
                         {
                           "commission_id": "8cb97f27-dbc1-4fb5-bf00-79a607955500",
                           "conversion_type": "signup",
-                          "amount": 2,
+                          "amount": 200,
                           "created_at": "2026-12-11T20:02:00.772Z",
                           "updated_at": "2026-12-11T20:02:00.772Z"
                         },
                         {
                           "commission_id": "34f121df-f797-4adf-9d4b-f7a476e6b2a0",
                           "conversion_type": "signup",
-                          "amount": 2,
+                          "amount": 200,
                           "created_at": "2026-12-09T16:31:00.255Z",
                           "updated_at": "2026-12-09T16:31:00.255Z"
                         },
                         {
                           "commission_id": "1d74c647-2124-4783-9351-080f89974096",
                           "conversion_type": "signup",
-                          "amount": 2,
+                          "amount": 200,
                           "created_at": "2026-12-06T15:38:59.740Z",
                           "updated_at": "2026-12-06T15:38:59.740Z"
                         }
@@ -11027,9 +11027,9 @@
                                     "5b81ef08-2c80-493a-b0fb-e926251d7c8d",
                                     "576f02d6-aa77-463f-85bf-6a5e1d1ac865",
                                     "emma.stone@example.com",
-                                    4,
+                                    400,
                                     "purchase",
-                                    19.99,
+                                    2000,
                                     "2026-12-20T04:09:03.119Z",
                                     "2026-12-20T04:09:03.119Z"
                                   ],
@@ -11038,9 +11038,9 @@
                                     "6fccd821-0595-4002-b4a1-da5801e1fabb",
                                     "67df4158-5397-450e-817c-aca17808fa4b",
                                     "noah.reed@example.com",
-                                    15,
+                                    1500,
                                     "purchase",
-                                    149,
+                                    14900,
                                     "2026-12-17T02:55:02.612Z",
                                     "2026-12-17T02:55:02.612Z"
                                   ],
@@ -11049,9 +11049,9 @@
                                     "6fccd821-0595-4002-b4a1-da5801e1fabb",
                                     "67df4158-5397-450e-817c-aca17808fa4b",
                                     "noah.reed@example.com",
-                                    29.8,
+                                    2980,
                                     "purchase",
-                                    149,
+                                    14900,
                                     "2026-12-17T02:55:02.608Z",
                                     "2026-12-17T02:55:02.608Z"
                                   ],
@@ -11060,9 +11060,9 @@
                                     "575ee554-fa73-412f-adde-9f8941c24785",
                                     "67df4158-5397-450e-817c-aca17808fa4b",
                                     "olivia.park@example.com",
-                                    4,
+                                    400,
                                     "purchase",
-                                    19.99,
+                                    2000,
                                     "2026-12-15T21:37:02.094Z",
                                     "2026-12-15T21:37:02.094Z"
                                   ],
@@ -11071,7 +11071,7 @@
                                     "5b81ef08-2c80-493a-b0fb-e926251d7c8d",
                                     "576f02d6-aa77-463f-85bf-6a5e1d1ac865",
                                     "emma.stone@example.com",
-                                    2,
+                                    200,
                                     "signup",
                                     0,
                                     "2026-12-11T20:02:00.772Z",
@@ -11082,7 +11082,7 @@
                                     "6fccd821-0595-4002-b4a1-da5801e1fabb",
                                     "67df4158-5397-450e-817c-aca17808fa4b",
                                     "noah.reed@example.com",
-                                    2,
+                                    200,
                                     "signup",
                                     0,
                                     "2026-12-09T16:31:00.255Z",
@@ -11093,7 +11093,7 @@
                                     "575ee554-fa73-412f-adde-9f8941c24785",
                                     "67df4158-5397-450e-817c-aca17808fa4b",
                                     "olivia.park@example.com",
-                                    2,
+                                    200,
                                     "signup",
                                     0,
                                     "2026-12-06T15:38:59.740Z",
@@ -11287,7 +11287,7 @@
                                 null,
                                 "o*****@example.com",
                                 null,
-                                19.99,
+                                2000,
                                 "monthly-premium-plan",
                                 "67df4158-5397-450e-817c-aca17808fa4b",
                                 "2026-12-15T21:37:02.086Z"
@@ -11297,8 +11297,8 @@
                                 "Noah",
                                 "Reed",
                                 "n*****@example.com",
-                                "14****23",
-                                149,
+                                "91****10",
+                                14900,
                                 "annual-premium-plan",
                                 "67df4158-5397-450e-817c-aca17808fa4b",
                                 "2026-12-17T02:55:02.600Z"
@@ -11309,7 +11309,7 @@
                                 "Stone",
                                 "e*****@example.com",
                                 null,
-                                19.99,
+                                2000,
                                 "monthly-premium-plan",
                                 "576f02d6-aa77-463f-85bf-6a5e1d1ac865",
                                 "2026-12-20T04:09:03.114Z"
@@ -11494,7 +11494,7 @@
                                 "Noah",
                                 "Reed",
                                 "n*****@example.com",
-                                "14****23",
+                                "91****10",
                                 "67df4158-5397-450e-817c-aca17808fa4b",
                                 "2026-12-09T16:31:00.247Z"
                               ],
@@ -15428,10 +15428,10 @@
                                 "Ava Brooks Fitness",
                                 3,
                                 3,
-                                188.98,
-                                58.8,
-                                6,
-                                52.8
+                                18900,
+                                5880,
+                                600,
+                                5280
                               ]
                             ]
                           },
@@ -15453,8 +15453,8 @@
                                 1,
                                 0,
                                 0,
-                                2,
-                                2,
+                                200,
+                                200,
                                 0
                               ],
                               [
@@ -15462,8 +15462,8 @@
                                 1,
                                 0,
                                 0,
-                                2,
-                                2,
+                                200,
+                                200,
                                 0
                               ],
                               [
@@ -15471,36 +15471,36 @@
                                 1,
                                 0,
                                 0,
-                                2,
-                                2,
+                                200,
+                                200,
                                 0
                               ],
                               [
                                 "2026-12-16",
                                 0,
                                 1,
-                                19.99,
-                                4,
+                                2000,
+                                400,
                                 0,
-                                4
+                                400
                               ],
                               [
                                 "2026-12-17",
                                 0,
                                 1,
-                                149,
-                                44.8,
+                                14900,
+                                4480,
                                 0,
-                                44.8
+                                4480
                               ],
                               [
                                 "2026-12-20",
                                 0,
                                 1,
-                                19.99,
-                                4,
+                                2000,
+                                400,
                                 0,
-                                4
+                                400
                               ]
                             ]
                           }
@@ -15744,7 +15744,7 @@
                                 "7be70feb-f87f-462a-b222-de6e84f445e0",
                                 1,
                                 1,
-                                6,
+                                600,
                                 "2026-11-30T13:15:59.211Z"
                               ],
                               [
@@ -15754,7 +15754,7 @@
                                 "7be70feb-f87f-462a-b222-de6e84f445e0",
                                 2,
                                 2,
-                                52.8,
+                                5280,
                                 "2026-11-30T13:15:59.206Z"
                               ]
                             ],
@@ -15978,10 +15978,10 @@
                       "data": {
                         "promoterId": "7be70feb-f87f-462a-b222-de6e84f445e0",
                         "programId": "0c15962a-2b1a-4d50-8ce8-e915382f2350",
-                        "totalRevenue": 188.98,
-                        "totalCommission": 58.8,
-                        "signupCommission": 6,
-                        "purchaseCommission": 52.8,
+                        "totalRevenue": 18900,
+                        "totalCommission": 5880,
+                        "signupCommission": 600,
+                        "purchaseCommission": 5280,
                         "totalSignUps": 3,
                         "totalPurchases": 3,
                         "createdAt": "2026-11-30T13:15:59.151Z",
@@ -16022,10 +16022,10 @@
                                     null,
                                     3,
                                     3,
-                                    188.98,
-                                    58.8,
-                                    6,
-                                    52.8
+                                    18900,
+                                    5880,
+                                    600,
+                                    5280
                                   ]
                                 ]
                               }
@@ -16290,7 +16290,7 @@
                           "promoterId": "7be70feb-f87f-462a-b222-de6e84f445e0",
                           "signups": 2,
                           "purchases": 2,
-                          "commission": 52.8,
+                          "commission": 5280,
                           "createdAt": "2026-11-30T13:15:59.206Z",
                           "updatedAt": "2026-12-17T02:55:02.612Z"
                         },
@@ -16302,7 +16302,7 @@
                           "promoterId": "7be70feb-f87f-462a-b222-de6e84f445e0",
                           "signups": 1,
                           "purchases": 1,
-                          "commission": 6,
+                          "commission": 600,
                           "createdAt": "2026-11-30T13:15:59.211Z",
                           "updatedAt": "2026-12-20T04:09:03.119Z"
                         }
@@ -16343,7 +16343,7 @@
                                     "7be70feb-f87f-462a-b222-de6e84f445e0",
                                     2,
                                     2,
-                                    52.8,
+                                    5280,
                                     "2026-11-30T13:15:59.206Z"
                                   ],
                                   [
@@ -16353,7 +16353,7 @@
                                     "7be70feb-f87f-462a-b222-de6e84f445e0",
                                     1,
                                     1,
-                                    6,
+                                    600,
                                     "2026-11-30T13:15:59.211Z"
                                   ]
                                 ],
@@ -16504,7 +16504,7 @@
                   "type": "string",
                   "format": "binary"
                 },
-                "example": "contact_id,sign_up_date,email,phone,external_id,utm_id,utm_source,utm_medium,utm_campaign,utm_term,utm_content\n575ee554-fa73-412f-adde-9f8941c24785,06-12-26,olivia.park@example.com,,,,,,,,\n6fccd821-0595-4002-b4a1-da5801e1fabb,09-12-26,noah.reed@example.com,14155550123,usr_10482,,instagram,social,spring_challenge,,\n5b81ef08-2c80-493a-b0fb-e926251d7c8d,12-12-26,emma.stone@example.com,,usr_10497,,youtube,social,home_workouts,,\n"
+                "example": "contact_id,sign_up_date,email,phone,external_id,utm_id,utm_source,utm_medium,utm_campaign,utm_term,utm_content\n575ee554-fa73-412f-adde-9f8941c24785,06-12-26,olivia.park@example.com,,,,,,,,\n6fccd821-0595-4002-b4a1-da5801e1fabb,09-12-26,noah.reed@example.com,919876543210,usr_10482,,instagram,social,spring_challenge,,\n5b81ef08-2c80-493a-b0fb-e926251d7c8d,12-12-26,emma.stone@example.com,,usr_10497,,youtube,social,home_workouts,,\n"
               }
             }
           },
@@ -16653,7 +16653,7 @@
                   "type": "string",
                   "format": "binary"
                 },
-                "example": "purchase_id,contact_id,purchase_date,item_id,amount,external_id,utm_id,utm_source,utm_medium,utm_campaign,utm_content,utm_term\n3f3c440e-2195-4ec2-9103-933d86f6506d,575ee554-fa73-412f-adde-9f8941c24785,16-12-26,monthly-premium-plan,19.99,,,,,,,\n4577159a-e1bc-4030-855d-0e9527e17492,6fccd821-0595-4002-b4a1-da5801e1fabb,17-12-26,annual-premium-plan,149,usr_10482,,instagram,social,spring_challenge,,\n4a53c7a4-3bb1-40a7-8b3a-2e7f883a4f03,5b81ef08-2c80-493a-b0fb-e926251d7c8d,20-12-26,monthly-premium-plan,19.99,usr_10497,,youtube,social,home_workouts,,\n"
+                "example": "purchase_id,contact_id,purchase_date,item_id,amount,external_id,utm_id,utm_source,utm_medium,utm_campaign,utm_content,utm_term\n3f3c440e-2195-4ec2-9103-933d86f6506d,575ee554-fa73-412f-adde-9f8941c24785,16-12-26,monthly-premium-plan,2000,,,,,,,\n4577159a-e1bc-4030-855d-0e9527e17492,6fccd821-0595-4002-b4a1-da5801e1fabb,17-12-26,annual-premium-plan,14900,usr_10482,,instagram,social,spring_challenge,,\n4a53c7a4-3bb1-40a7-8b3a-2e7f883a4f03,5b81ef08-2c80-493a-b0fb-e926251d7c8d,20-12-26,monthly-premium-plan,2000,usr_10497,,youtube,social,home_workouts,,\n"
               }
             }
           },
@@ -16802,7 +16802,7 @@
                   "type": "string",
                   "format": "binary"
                 },
-                "example": "commission_id,type,reference_id,commission,created_at\n1d74c647-2124-4783-9351-080f89974096,signup,575ee554-fa73-412f-adde-9f8941c24785,2,06-12-26\n34f121df-f797-4adf-9d4b-f7a476e6b2a0,signup,6fccd821-0595-4002-b4a1-da5801e1fabb,2,09-12-26\n8cb97f27-dbc1-4fb5-bf00-79a607955500,signup,5b81ef08-2c80-493a-b0fb-e926251d7c8d,2,12-12-26\nc6718abd-ba66-4419-9add-21e262106acc,purchase,3f3c440e-2195-4ec2-9103-933d86f6506d,4,16-12-26\nfaaf85a9-5d84-4d29-bc06-c0d4cd5b93ca,purchase,4577159a-e1bc-4030-855d-0e9527e17492,29.8,17-12-26\n47a3e91a-ebe1-41d9-b0fd-cb49a538bf99,purchase,4577159a-e1bc-4030-855d-0e9527e17492,15,17-12-26\n77b424db-137f-4d7e-9918-10805508052e,purchase,4a53c7a4-3bb1-40a7-8b3a-2e7f883a4f03,4,20-12-26\n"
+                "example": "commission_id,type,reference_id,commission,created_at\n1d74c647-2124-4783-9351-080f89974096,signup,575ee554-fa73-412f-adde-9f8941c24785,200,06-12-26\n34f121df-f797-4adf-9d4b-f7a476e6b2a0,signup,6fccd821-0595-4002-b4a1-da5801e1fabb,200,09-12-26\n8cb97f27-dbc1-4fb5-bf00-79a607955500,signup,5b81ef08-2c80-493a-b0fb-e926251d7c8d,200,12-12-26\nc6718abd-ba66-4419-9add-21e262106acc,purchase,3f3c440e-2195-4ec2-9103-933d86f6506d,400,16-12-26\nfaaf85a9-5d84-4d29-bc06-c0d4cd5b93ca,purchase,4577159a-e1bc-4030-855d-0e9527e17492,2980,17-12-26\n47a3e91a-ebe1-41d9-b0fd-cb49a538bf99,purchase,4577159a-e1bc-4030-855d-0e9527e17492,1500,17-12-26\n77b424db-137f-4d7e-9918-10805508052e,purchase,4a53c7a4-3bb1-40a7-8b3a-2e7f883a4f03,400,20-12-26\n"
               }
             }
           },
@@ -16951,7 +16951,7 @@
                   "type": "string",
                   "format": "binary"
                 },
-                "example": "link_id,name,signups,purchases,commission,created_at\n67df4158-5397-450e-817c-aca17808fa4b,Instagram bio,2,2,52.8,30-11-26\n576f02d6-aa77-463f-85bf-6a5e1d1ac865,YouTube description,1,1,6,30-11-26\n"
+                "example": "link_id,name,signups,purchases,commission,created_at\n67df4158-5397-450e-817c-aca17808fa4b,Instagram bio,2,2,5280,30-11-26\n576f02d6-aa77-463f-85bf-6a5e1d1ac865,YouTube description,1,1,600,30-11-26\n"
               }
             }
           },
@@ -17100,7 +17100,7 @@
                   "type": "string",
                   "format": "binary"
                 },
-                "example": "contact_id,status,contact_info,total_revenue,total_commission,created_at,updated_at\n575ee554-fa73-412f-adde-9f8941c24785,active,olivia.park@example.com,19.99,6,06-12-26,16-12-26\n6fccd821-0595-4002-b4a1-da5801e1fabb,active,noah.reed@example.com,149,46.8,09-12-26,17-12-26\n5b81ef08-2c80-493a-b0fb-e926251d7c8d,active,emma.stone@example.com,19.99,6,12-12-26,20-12-26\n"
+                "example": "contact_id,status,contact_info,total_revenue,total_commission,created_at,updated_at\n575ee554-fa73-412f-adde-9f8941c24785,active,olivia.park@example.com,2000,600,06-12-26,16-12-26\n6fccd821-0595-4002-b4a1-da5801e1fabb,active,noah.reed@example.com,14900,4680,09-12-26,17-12-26\n5b81ef08-2c80-493a-b0fb-e926251d7c8d,active,emma.stone@example.com,2000,600,12-12-26,20-12-26\n"
               }
             }
           },
@@ -17390,8 +17390,8 @@
                             "program_id": "0c15962a-2b1a-4d50-8ce8-e915382f2350",
                             "promoter_id": "7be70feb-f87f-462a-b222-de6e84f445e0",
                             "contact_info": "emma.stone@example.com",
-                            "total_revenue": 19.99,
-                            "total_commission": 6,
+                            "total_revenue": 2000,
+                            "total_commission": 600,
                             "status": "active",
                             "updated_at": "2026-12-20T04:09:03.119Z"
                           },
@@ -17400,8 +17400,8 @@
                             "program_id": "0c15962a-2b1a-4d50-8ce8-e915382f2350",
                             "promoter_id": "7be70feb-f87f-462a-b222-de6e84f445e0",
                             "contact_info": "noah.reed@example.com",
-                            "total_revenue": 149,
-                            "total_commission": 46.8,
+                            "total_revenue": 14900,
+                            "total_commission": 4680,
                             "status": "active",
                             "updated_at": "2026-12-17T02:55:02.612Z"
                           },
@@ -17410,8 +17410,8 @@
                             "program_id": "0c15962a-2b1a-4d50-8ce8-e915382f2350",
                             "promoter_id": "7be70feb-f87f-462a-b222-de6e84f445e0",
                             "contact_info": "olivia.park@example.com",
-                            "total_revenue": 19.99,
-                            "total_commission": 6,
+                            "total_revenue": 2000,
+                            "total_commission": 600,
                             "status": "active",
                             "updated_at": "2026-12-15T21:37:02.094Z"
                           }
@@ -17452,8 +17452,8 @@
                                     "active",
                                     "5b81ef08-2c80-493a-b0fb-e926251d7c8d",
                                     "emma.stone@example.com",
-                                    19.99,
-                                    6,
+                                    2000,
+                                    600,
                                     "2026-12-20T04:09:03.119Z"
                                   ],
                                   [
@@ -17461,8 +17461,8 @@
                                     "active",
                                     "6fccd821-0595-4002-b4a1-da5801e1fabb",
                                     "noah.reed@example.com",
-                                    149,
-                                    46.8,
+                                    14900,
+                                    4680,
                                     "2026-12-17T02:55:02.612Z"
                                   ],
                                   [
@@ -17470,8 +17470,8 @@
                                     "active",
                                     "575ee554-fa73-412f-adde-9f8941c24785",
                                     "olivia.park@example.com",
-                                    19.99,
-                                    6,
+                                    2000,
+                                    600,
                                     "2026-12-15T21:37:02.094Z"
                                   ]
                                 ],
@@ -17667,8 +17667,8 @@
                     "program_id": "0c15962a-2b1a-4d50-8ce8-e915382f2350",
                     "promoter_id": "7be70feb-f87f-462a-b222-de6e84f445e0",
                     "contact_info": "noah.reed@example.com",
-                    "total_revenue": 149,
-                    "total_commission": 46.8,
+                    "total_revenue": 14900,
+                    "total_commission": 4680,
                     "status": "active",
                     "updated_at": "2026-12-17T02:55:02.612Z"
                   }
