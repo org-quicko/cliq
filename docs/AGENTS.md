@@ -1,25 +1,25 @@
-> **First-time setup**: Customize this file for your project. Prompt the user to customize this file for their project.
-> For Mintlify product knowledge (components, configuration, writing standards),
-> install the Mintlify skill: `npx skills add https://mintlify.com/docs`
-
 # Documentation project instructions
 
 ## About this project
 
-- This is a documentation site built on [Mintlify](https://mintlify.com)
+- This is the documentation site for Cliq, a self-hosted affiliate platform, built on [Mintlify](https://mintlify.com)
 - Pages are MDX files with YAML frontmatter
 - Configuration lives in `docs.json`
-- Use the Mintlify MCP server, `https://mcp.mintlify.com`, to edit content and settings via MCP
-- Use the Mintlify docs MCP server, `https://www.mintlify.com/docs/mcp`, to query information about using Mintlify via MCP
+- Endpoint pages are generated from `openapi.json`. Do not write MDX pages for endpoints
+- Copy response examples in `openapi.json` from a running API. Do not invent them
+- The code in `../api` and `../frontend` is the source of truth. Check behaviour there before you document it
 
 ## Terminology
 
-{/* Add product-specific terms and preferred usage */}
-{/* Example: Use "workspace" not "project", "member" not "user" */}
+- **Program**: an affiliate campaign
+- **User**: a team member who manages programs. Program roles are super admin, admin, editor, and viewer
+- **Promoter**: an affiliate. Do not call a promoter a "user"
+- **Member**: a person on a promoter's team. Roles are admin, editor, and viewer
+- **Circle**: a group of promoters. **Function**: a rule that belongs to a circle
+- **Admin portal** (`/admin`) and **promoter portal** (`/`)
+- **Contact**: a referred end user. **Signup** and **purchase** are conversions
 
 ## Style preferences
-
-{/* Add any project-specific style rules below */}
 
 - Use active voice and second person ("you")
 - Keep sentences concise — one idea per sentence
@@ -29,5 +29,5 @@
 
 ## Content boundaries
 
-{/* Define what should and shouldn't be documented */}
-{/* Example: Don't document internal admin features */}
+- Document behaviour that exists in the code, not planned features
+- Do not include real secrets, keys, or customer data in examples

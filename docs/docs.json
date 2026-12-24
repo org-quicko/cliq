@@ -1,16 +1,46 @@
 {
   "$schema": "https://mintlify.com/docs.json",
   "name": "Cliq",
+  "description": "Open-source, self-hosted affiliate and referral software for startups, with an admin portal, a promoter portal, and a REST API.",
   "theme": "luma",
   "colors": {
-    "primary": "#ea2845",
-    "light": "#8e8e8e",
-    "dark": "#d7d7d7"
+    "primary": "#4D5C92",
+    "light": "#B6C4FF",
+    "dark": "#4D5C92"
   },
-  "favicon": "https://media.brand.dev/8e218e42-f3c8-4270-a624-4806b1a44ad5.png",
+  "favicon": "/favicon.svg",
   "logo": {
-    "light": "https://media.brand.dev/b86de107-2fba-489e-a757-90594797cbb8.png",
-    "dark": "https://media.brand.dev/b86de107-2fba-489e-a757-90594797cbb8.png"
+    "light": "/logo/light.svg",
+    "dark": "/logo/dark.svg"
+  },
+  "redirects": [
+    {
+      "source": "/introduction",
+      "destination": "/"
+    },
+    {
+      "source": "/api-reference/promoters/promoter-reports",
+      "destination": "/api-reference/promoters/promoter-signups-report"
+    }
+  ],
+  "seo": {
+    "metatags": {
+      "canonical": "https://org-quicko-cliq.mintlify.site"
+    }
+  },
+  "contextual": {
+    "options": [
+      "copy",
+      "view",
+      "chatgpt",
+      "claude",
+      "perplexity"
+    ]
+  },
+  "api": {
+    "playground": {
+      "display": "simple"
+    }
   },
   "navbar": {
     "primary": {
@@ -31,7 +61,7 @@
           {
             "group": "Get Started",
             "pages": [
-              "introduction",
+              "index",
               "quickstart",
               "concepts"
             ]
@@ -60,123 +90,151 @@
         "groups": [
           {
             "group": "Overview",
+            "icon": "book-open",
             "pages": [
               "api-reference/introduction"
             ]
           },
           {
             "group": "Programs",
+            "icon": "briefcase",
             "pages": [
-              "api-reference/programs/create-program",
-              "api-reference/programs/get-programs",
-              "api-reference/programs/get-program",
-              "api-reference/programs/update-program",
-              "api-reference/programs/delete-program",
-              "api-reference/programs/program-analytics",
-              "api-reference/programs/program-signups",
-              "api-reference/programs/program-purchases",
-              "api-reference/programs/program-commissions",
-              "api-reference/programs/program-referrals",
-              "api-reference/programs/program-report"
+              "POST /api/programs",
+              "GET /api/programs",
+              "GET /api/programs/summary",
+              "GET /api/programs/{program_id}",
+              "PATCH /api/programs/{program_id}",
+              "DELETE /api/programs/{program_id}",
+              "GET /api/programs/{program_id}/analytics",
+              "GET /api/programs/{program_id}/signups",
+              "GET /api/programs/{program_id}/purchases",
+              "GET /api/programs/{program_id}/commissions",
+              "GET /api/programs/{program_id}/referrals",
+              "GET /api/programs/{program_id}/report"
             ]
           },
           {
             "group": "Promoters",
+            "icon": "bullhorn",
             "pages": [
-              "api-reference/promoters/create-promoter",
-              "api-reference/promoters/get-promoters",
-              "api-reference/promoters/get-promoter",
-              "api-reference/promoters/update-promoter",
-              "api-reference/promoters/delete-promoter",
-              "api-reference/promoters/promoter-analytics",
-              "api-reference/promoters/promoter-signups",
-              "api-reference/promoters/promoter-purchases",
-              "api-reference/promoters/promoter-commissions",
-              "api-reference/promoters/promoter-referrals",
-              "api-reference/promoters/promoter-links",
-              "api-reference/promoters/promoter-reports"
+              "POST /api/programs/{program_id}/promoters",
+              "POST /api/programs/{program_id}/promoters/{promoter_id}/register",
+              "GET /api/programs/{program_id}/promoters",
+              "GET /api/programs/{program_id}/promoters/{promoter_id}",
+              "PATCH /api/programs/{program_id}/promoters/{promoter_id}",
+              "DELETE /api/programs/{program_id}/promoters/{promoter_id}",
+              "GET /api/programs/{program_id}/analytics/promoters",
+              "GET /api/programs/{program_id}/promoters/{promoter_id}/signups",
+              "GET /api/programs/{program_id}/promoters/{promoter_id}/purchases",
+              "GET /api/programs/{program_id}/promoters/{promoter_id}/commissions",
+              "GET /api/programs/{program_id}/promoters/{promoter_id}/referrals",
+              "GET /api/programs/{program_id}/promoters/{promoter_id}/referrals/{contact_id}",
+              "GET /api/programs/{program_id}/promoters/{promoter_id}/summary",
+              "GET /api/programs/{program_id}/promoters/{promoter_id}/links-summary",
+              "GET /api/programs/{program_id}/promoters/{promoter_id}/analytics",
+              "GET /api/programs/{program_id}/promoters/{promoter_id}/link_analytics",
+              "GET /api/programs/{program_id}/promoters/{promoter_id}/reports/signups",
+              "GET /api/programs/{program_id}/promoters/{promoter_id}/reports/purchases",
+              "GET /api/programs/{program_id}/promoters/{promoter_id}/reports/commissions",
+              "GET /api/programs/{program_id}/promoters/{promoter_id}/reports/links",
+              "GET /api/programs/{program_id}/promoters/{promoter_id}/reports/referrals"
             ]
           },
           {
             "group": "Users & Members",
+            "icon": "users",
             "pages": [
-              "api-reference/users/user-signup",
-              "api-reference/users/user-login",
-              "api-reference/users/get-user",
-              "api-reference/users/update-user",
-              "api-reference/users/delete-user",
-              "api-reference/users/invite-user",
-              "api-reference/users/get-all-users",
-              "api-reference/users/update-role",
-              "api-reference/users/remove-user",
-              "api-reference/members/get-member",
-              "api-reference/members/update-member",
-              "api-reference/members/delete-member",
-              "api-reference/members/member-signup",
-              "api-reference/members/member-login",
-              "api-reference/members/member-promoter",
-              "api-reference/members/invite-member",
-              "api-reference/members/all-members",
-              "api-reference/members/remove-member",
-              "api-reference/members/update-member-role"
+              "POST /api/users/signup",
+              "POST /api/users/login",
+              "GET /api/users/{user_id}",
+              "PATCH /api/users/{user_id}",
+              "DELETE /api/users/{user_id}",
+              "POST /api/programs/{program_id}/invite",
+              "GET /api/programs/{program_id}/users",
+              "GET /api/users/search",
+              "PATCH /api/programs/{program_id}/users/{user_id}",
+              "DELETE /api/programs/{program_id}/users/{user_id}",
+              "PATCH /api/users/{user_id}/programs/{program_id}",
+              "GET /api/programs/{program_id}/members/{member_id}",
+              "PATCH /api/programs/{program_id}/members/{member_id}",
+              "DELETE /api/programs/{program_id}/members/{member_id}",
+              "POST /api/programs/{program_id}/members/signup",
+              "POST /api/programs/{program_id}/members/login",
+              "POST /api/programs/{program_id}/members/exists",
+              "GET /api/programs/{program_id}/members/{member_id}/promoter",
+              "POST /api/programs/{program_id}/promoters/{promoter_id}/members",
+              "GET /api/programs/{program_id}/promoters/{promoter_id}/members",
+              "PATCH /api/programs/{program_id}/promoters/{promoter_id}/members/{member_id}",
+              "PATCH /api/programs/{program_id}/promoters/{promoter_id}/members/{member_id}/role"
             ]
           },
           {
             "group": "Circles",
+            "icon": "circle-nodes",
             "pages": [
-              "api-reference/circles/create-circle",
-              "api-reference/circles/get-circles",
-              "api-reference/circles/get-circle",
-              "api-reference/circles/update-circle",
-              "api-reference/circles/delete-circle",
-              "api-reference/circles/add-promoter-to-circle",
-              "api-reference/circles/get-circle-promoters",
-              "api-reference/circles/remove-promoter-from-circle"
+              "POST /api/programs/{program_id}/circles",
+              "GET /api/programs/{program_id}/circles",
+              "GET /api/programs/{program_id}/circles/{circle_id}",
+              "PATCH /api/programs/{program_id}/circles/{circle_id}",
+              "DELETE /api/programs/{program_id}/circles/{circle_id}",
+              "POST /api/programs/{program_id}/circles/{circle_id}/promoters",
+              "GET /api/programs/{program_id}/circles/{circle_id}/promoters",
+              "DELETE /api/programs/{program_id}/circles/{circle_id}/promoters/{promoter_id}"
             ]
           },
           {
             "group": "Links",
+            "icon": "link",
             "pages": [
-              "api-reference/links/create-link",
-              "api-reference/links/get-links",
-              "api-reference/links/get-link",
-              "api-reference/links/delete-link"
+              "POST /api/programs/{program_id}/promoters/{promoter_id}/links",
+              "GET /api/programs/{program_id}/promoters/{promoter_id}/links",
+              "GET /api/programs/{program_id}/promoters/{promoter_id}/links/{link_id}",
+              "PATCH /api/programs/{program_id}/promoters/{promoter_id}/links/{link_id}"
             ]
           },
           {
             "group": "Functions & Webhooks",
+            "icon": "bolt",
             "pages": [
-              "api-reference/functions/create-function",
-              "api-reference/functions/get-functions",
-              "api-reference/functions/get-function",
-              "api-reference/functions/update-function",
-              "api-reference/functions/delete-function",
-              "api-reference/webhooks/create-webhook",
-              "api-reference/webhooks/get-webhooks",
-              "api-reference/webhooks/get-webhook",
-              "api-reference/webhooks/update-webhook",
-              "api-reference/webhooks/delete-webhook"
+              "POST /api/programs/{program_id}/functions",
+              "GET /api/programs/{program_id}/functions",
+              "GET /api/programs/{program_id}/functions/{function_id}",
+              "PATCH /api/programs/{program_id}/functions/{function_id}",
+              "DELETE /api/programs/{program_id}/functions/{function_id}",
+              "POST /api/programs/{program_id}/webhooks",
+              "GET /api/programs/{program_id}/webhooks",
+              "GET /api/programs/{program_id}/webhooks/{webhook_id}",
+              "PATCH /api/programs/{program_id}/webhooks/{webhook_id}",
+              "DELETE /api/programs/{program_id}/webhooks/{webhook_id}",
+              "POST /api/programs/{program_id}/promoters/{promoter_id}/webhooks",
+              "GET /api/programs/{program_id}/promoters/{promoter_id}/webhooks",
+              "GET /api/programs/{program_id}/promoters/{promoter_id}/webhooks/{webhook_id}",
+              "PATCH /api/programs/{program_id}/promoters/{promoter_id}/webhooks/{webhook_id}",
+              "DELETE /api/programs/{program_id}/promoters/{promoter_id}/webhooks/{webhook_id}"
             ]
           },
           {
             "group": "API Keys",
+            "icon": "key",
             "pages": [
-              "api-reference/api-keys/generate-program-key",
-              "api-reference/api-keys/get-program-key",
-              "api-reference/api-keys/delete-program-key",
-              "api-reference/api-keys/generate-promoter-key",
-              "api-reference/api-keys/get-promoter-key",
-              "api-reference/api-keys/delete-promoter-key"
+              "POST /api/programs/{program_id}/api-keys",
+              "GET /api/programs/{program_id}/api-keys",
+              "DELETE /api/programs/{program_id}/api-keys/{api_key_id}",
+              "POST /api/programs/{program_id}/promoters/{promoter_id}/api-keys",
+              "GET /api/programs/{program_id}/promoters/{promoter_id}/api-keys",
+              "DELETE /api/programs/{program_id}/promoters/{promoter_id}/api-keys/{api_key_id}"
             ]
           },
           {
             "group": "Signups & Purchases",
+            "icon": "cart-shopping",
             "pages": [
-              "api-reference/conversions/create-signup",
-              "api-reference/conversions/create-purchase"
+              "POST /api/signups",
+              "POST /api/purchases"
             ]
           }
-        ]
+        ],
+        "openapi": "openapi.json"
       }
     ]
   }

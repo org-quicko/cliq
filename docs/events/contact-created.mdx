@@ -1,15 +1,15 @@
 ---
 title: "contact.created — New Contact Created Event Reference"
 sidebarTitle: "contact.created"
-description: "Fired when a new contact is created via a referral link. Available for program-level webhooks only. Payload includes full contact profile and external ID."
+description: "Fired when a signup creates a new contact. Available for program-level webhooks only. Payload includes full contact profile and external ID."
 ---
 
-The `contact.created` event is published by Cliq whenever a brand-new contact is created via a referral link in a program. This event gives program owners full visibility into each new contact as they enter the referral funnel, including their profile details and external identifier.
+The `contact.created` event is published by Cliq when a signup (`POST /api/signups`) creates a new contact in a program. A purchase that creates a new contact does not publish this event. This event gives program owners full visibility into each new contact as they enter the referral funnel, including their profile details and external identifier.
 
 **Event type:** `in.org.quicko.cliq.contact.created`
 
 <Note>
-This event is available for **program-level webhooks only**. It is not emitted to promoter-level webhooks. Register your webhook via `POST /programs/:program_id/webhooks` and include `in.org.quicko.cliq.contact.created` in the `events` array to receive it.
+This event is available for **program-level webhooks only**. It is not emitted to promoter-level webhooks. Register your webhook via [`POST /api/programs/:program_id/webhooks`](/api-reference/webhooks/create-webhook) and include `contact.created` in the `events` array to receive it.
 </Note>
 
 ## Event Schema
@@ -62,8 +62,8 @@ This event is available for **program-level webhooks only**. It is not emitted t
       The unique ID of the created contact.
     </ResponseField>
 
-    <ResponseField name="email" type="string" required>
-      The email address of the contact.
+    <ResponseField name="email" type="string">
+      The email address of the contact. A program keyed by phone may not have it.
     </ResponseField>
 
     <ResponseField name="first_name" type="string">
@@ -79,7 +79,7 @@ This event is available for **program-level webhooks only**. It is not emitted t
     </ResponseField>
 
     <ResponseField name="external_id" type="string">
-      An external identifier supplied by your system when the signup or purchase was posted.
+      An external identifier supplied by your system when the signup was posted.
     </ResponseField>
 
     <ResponseField name="created_at" type="string (ISO 8601)" required>
@@ -107,9 +107,9 @@ This event is available for **program-level webhooks only**. It is not emitted t
   "data": {
     "@entity": "in.org.quicko.cliq.contact",
     "contact_id": "19ec1355-2fd3-47f6-957b-c893f814ff3f",
-    "email": "Emmet_Satterfield78@hotmail.com",
-    "first_name": "Ayush",
-    "last_name": "Pandita",
+    "email": "jane@example.com",
+    "first_name": "Jane",
+    "last_name": "Doe",
     "phone": "1284892354",
     "external_id": "1da19dc5-860e-408b-844f-bbd16813bf83",
     "created_at": "2026-04-13T05:04:35.251Z",
@@ -118,3 +118,9 @@ This event is available for **program-level webhooks only**. It is not emitted t
   "subject": "19ec1355-2fd3-47f6-957b-c893f814ff3f"
 }
 ```
+
+## Related Pages
+
+- [Webhooks and events](/events/overview): delivery, retries, and signature verification.
+- [Create a program webhook](/api-reference/webhooks/create-webhook) to receive this event.
+- [Record a signup](/api-reference/conversions/create-signup): the API call that causes this event.

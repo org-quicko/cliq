@@ -1,15 +1,15 @@
 ---
 title: "Get Started with Cliq: Deploy and Track Referrals Fast"
 sidebarTitle: "Quickstart"
-description: "Deploy Cliq with Docker Compose, create a program, add a promoter, and record your first referral signup conversion — all in under 10 minutes."
+description: "Deploy Cliq with Docker Compose, create a program, add a promoter, and record your first referral signup conversion — step by step."
 ---
 
-This guide walks you through deploying a fully functional Cliq instance, creating your first affiliate program, enrolling a promoter, and recording a referral conversion via the REST API. You will need Docker and Docker Compose installed on your machine. No other dependencies are required.
+This guide walks you through deploying a fully functional Cliq instance, creating your first affiliate program, enrolling a promoter, and recording a referral conversion with the REST API. You will need Docker and Docker Compose installed on your machine. No other dependencies are required.
 
 <Steps>
 
   <Step title="Deploy with Docker Compose">
-    Cliq ships as a pre-built Docker image. The compose file starts three services: the Cliq API (`labsatquicko/cliq:latest`), a PostgreSQL 17 database, and a Redis instance. Download the compose file and a template `.env` file, fill in your secrets, and start the stack.
+    Cliq ships as a pre-built Docker image. The compose file starts three services: the Cliq API (`labsatquicko/cliq:latest`), a PostgreSQL 18 database, and a Redis instance. Download the compose file and a template `.env` file, fill in your secrets, and start the stack.
 
     ```bash
     # Download the compose file
@@ -22,22 +22,22 @@ This guide walks you through deploying a fully functional Cliq instance, creatin
     cp .env.example .env
     ```
 
-    Open `.env` in your editor and set at minimum `JWT_SECRET` and `JWT_EXPIRES_IN`. The database and Redis credentials in the compose file default to `root` / `admin` — change them for any environment exposed to the internet.
+    Open `.env` in your editor and set `JWT_SECRET` and `JWT_EXPIRES_IN`. The compose file sets the database and Redis connection itself. It uses the database credentials `root` / `admin`, runs Redis without a password, and publishes ports `5432` and `6379` on the host. Change the credentials and remove those port mappings on any server exposed to a network.
 
     ```bash
     # Start all services in the background
     docker compose up -d
     ```
 
-    The API will be available at `http://localhost:3001/api` once the database health check passes (usually within 30 seconds). Visit `http://localhost:3001` to be redirected to the admin panel.
+    The API will be available at `http://localhost:3001/api` after the database is healthy and migrations have run. Visit `http://localhost:3001` to be redirected to the admin portal at `/admin`. The promoter portal for a program is at `http://localhost:3001/PROGRAM_ID/login`.
 
     <Tip>
       Run `docker compose logs -f cliq-app` to tail the API logs and confirm the service started successfully.
     </Tip>
   </Step>
 
-  <Step title="Sign Up as a User">
-    Users are the team members who manage programs through the API or admin panel. Create your first user account with `POST /api/users/signup`. This endpoint is public and does not require authentication.
+  <Step title="Create the super admin">
+    Users are the team members who manage programs. The first account becomes the platform super admin. Create it at `http://localhost:3001/admin/setup`, or with `POST /api/users/signup`:
 
     ```bash
     curl -s -X POST http://localhost:3001/api/users/signup \
@@ -54,15 +54,19 @@ This guide walks you through deploying a fully functional Cliq instance, creatin
 
     ```json
     {
+      "code": 201,
       "message": "Successfully signed up user.",
-      "result": {
+      "data": {
         "user_id": "a1b2c3d4-...",
         "email": "admin@example.com",
         "first_name": "Ada",
-        "last_name": "Lovelace"
+        "last_name": "Lovelace",
+        "role": "super_admin"
       }
     }
     ```
+
+    This endpoint closes once a super admin exists. Add other users with `POST /api/programs/:program_id/invite`.
   </Step>
 
   <Step title="Log In and Get a JWT Token">
@@ -81,8 +85,9 @@ This guide walks you through deploying a fully functional Cliq instance, creatin
 
     ```json
     {
+      "code": 201,
       "message": "Successfully logged in user.",
-      "result": {
+      "data": {
         "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
       }
     }
@@ -96,7 +101,7 @@ This guide walks you through deploying a fully functional Cliq instance, creatin
   </Step>
 
   <Step title="Create Your First Program">
-    A program is the top-level container for an affiliate campaign. Set `visibility` to `public` so promoters can discover and self-register, or `private` to invite them manually. The `referral_key_type` controls whether referral links are tied to an email address or a phone number.
+    A program is the top-level container for an affiliate campaign. Set `visibility` to `public` so that promoters can register; registration for a `private` program is rejected. `referral_key_type` sets whether referred contacts are identified by email address or phone number.
 
     ```bash
     curl -s -X POST http://localhost:3001/api/programs \
@@ -105,11 +110,11 @@ This guide walks you through deploying a fully functional Cliq instance, creatin
       -d '{
         "name": "Launch Referral Program",
         "website": "https://example.com",
-        "currency": "USD",
+        "currency": "INR",
         "visibility": "public",
         "referral_key_type": "email",
         "theme_color": "#6366f1",
-        "time_zone": "America/New_York"
+        "time_zone": "Asia/Kolkata"
       }'
     ```
 
@@ -117,12 +122,13 @@ This guide walks you through deploying a fully functional Cliq instance, creatin
 
     ```json
     {
+      "code": 201,
       "message": "Successfully created program.",
-      "result": {
+      "data": {
         "program_id": "PROGRAM_ID",
         "name": "Launch Referral Program",
         "website": "https://example.com",
-        "currency": "USD",
+        "currency": "INR",
         "visibility": "public"
       }
     }
@@ -136,39 +142,59 @@ This guide walks you through deploying a fully functional Cliq instance, creatin
   </Step>
 
   <Step title="Add a Promoter to the Program">
-    Promoters are the affiliates who will share referral links and earn commissions. Create a promoter within your program by posting to `POST /api/programs/:program_id/promoters`.
+    Promoters are the affiliates who share referral links and earn commissions. Create a promoter:
 
     ```bash
     curl -s -X POST http://localhost:3001/api/programs/$PROGRAM_ID/promoters \
       -H "Content-Type: application/json" \
       -H "Authorization: Bearer $TOKEN" \
-      -d '{
-        "name": "Jane Smith"
-      }'
+      -d '{ "name": "Jane Smith" }'
     ```
 
-    Response:
+    The response's `data.promoter_id` identifies the promoter. Then register the promoter for the program, which also adds them to the default circle:
 
-    ```json
-    {
-      "message": "Successfully created promoter.",
-      "result": {
-        "promoter_id": "PROMOTER_ID",
-        "name": "Jane Smith",
-        "status": "active"
-      }
-    }
+    ```bash
+    export PROMOTER_ID="PROMOTER_ID"
+
+    curl -s -X POST http://localhost:3001/api/programs/$PROGRAM_ID/promoters/$PROMOTER_ID/register \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer $TOKEN" \
+      -d '{ "accepted_terms_and_conditions": true }'
     ```
-
-    Once the promoter is created, Cliq automatically generates a default referral link for them. The `ref_val` on that link is the unique code that contacts will use when signing up or purchasing.
-
-    <Note>
-      To retrieve the promoter's referral links and their `ref_val` codes, call `GET /api/programs/{program_id}/promoters/{promoter_id}/links`.
-    </Note>
   </Step>
 
-  <Step title="Track a Signup Conversion">
-    When a contact signs up via a referral link, your application calls `POST /api/signups` using API key authentication (not a JWT). Generate an API key for the program first, then use `x-api-key` and `x-api-secret` headers on conversion requests.
+  <Step title="Create a referral link">
+    Choose a `ref_val` that is unique within the program. Your application sends it back with each conversion.
+
+    ```bash
+    curl -s -X POST http://localhost:3001/api/programs/$PROGRAM_ID/promoters/$PROMOTER_ID/links \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer $TOKEN" \
+      -d '{ "name": "Newsletter", "ref_val": "jane-newsletter" }'
+    ```
+  </Step>
+
+  <Step title="Add a commission function">
+    Without a function, conversions are recorded but earn nothing. Add one to the default circle in the admin portal, or with the API. To find the circle's ID, call `GET /api/programs/$PROGRAM_ID/circles`.
+
+    ```bash
+    curl -s -X POST http://localhost:3001/api/programs/$PROGRAM_ID/functions \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer $TOKEN" \
+      -d '{
+        "name": "10% on purchases",
+        "circle_id": "CIRCLE_ID",
+        "trigger": "purchase",
+        "effect_type": "generate_commission",
+        "effect": {
+          "commission": { "commission_type": "percentage", "commission_value": 10 }
+        }
+      }'
+    ```
+  </Step>
+
+  <Step title="Track conversions">
+    Your backend records conversions with a program API key, not a JWT.
 
     **Generate an API key:**
 
@@ -179,18 +205,22 @@ This guide walks you through deploying a fully functional Cliq instance, creatin
 
     ```json
     {
-      "result": {
-        "api_key": "YOUR_API_KEY",
-        "api_secret": "YOUR_API_SECRET"
+      "code": 201,
+      "message": "Successfully generated api key and secret for program PROGRAM_ID",
+      "data": {
+        "api_key_id": "...",
+        "key": "YOUR_API_KEY",
+        "secret": "YOUR_API_SECRET",
+        "status": "active"
       }
     }
     ```
 
     <Warning>
-      The `api_secret` is only returned once at generation time. Store it securely — it cannot be retrieved again.
+      The `secret` is only returned once. Store it securely.
     </Warning>
 
-    **Record a signup conversion:**
+    **Record a signup.** Send `ref_val` and the program's referral key (`email` here):
 
     ```bash
     curl -s -X POST http://localhost:3001/api/signups \
@@ -198,7 +228,7 @@ This guide walks you through deploying a fully functional Cliq instance, creatin
       -H "x-api-key: YOUR_API_KEY" \
       -H "x-api-secret: YOUR_API_SECRET" \
       -d '{
-        "ref_val": "PROMOTER_REF_VAL",
+        "ref_val": "jane-newsletter",
         "email": "contact@example.com",
         "first_name": "Bob",
         "last_name": "Jones",
@@ -206,22 +236,9 @@ This guide walks you through deploying a fully functional Cliq instance, creatin
       }'
     ```
 
-    Response:
+    The response's `data` contains `contact_id`, `link_id`, `promoter_id`, and the contact details, with the email and phone masked.
 
-    ```json
-    {
-      "message": "Successfully created signup.",
-      "result": {
-        "contact_id": "...",
-        "link_id": "...",
-        "email": "contact@example.com"
-      }
-    }
-    ```
-
-    If a commission function is configured on the program for signup events, Cliq will automatically calculate and record a commission for the promoter.
-
-    **Record a purchase conversion:**
+    **Record a purchase:**
 
     ```bash
     curl -s -X POST http://localhost:3001/api/purchases \
@@ -229,7 +246,7 @@ This guide walks you through deploying a fully functional Cliq instance, creatin
       -H "x-api-key: YOUR_API_KEY" \
       -H "x-api-secret: YOUR_API_SECRET" \
       -d '{
-        "ref_val": "PROMOTER_REF_VAL",
+        "ref_val": "jane-newsletter",
         "amount": 99.00,
         "item_id": "plan_pro",
         "email": "contact@example.com"
@@ -241,9 +258,9 @@ This guide walks you through deploying a fully functional Cliq instance, creatin
 
 ## What's Next?
 
-You now have a running Cliq instance with a program, a promoter, and your first recorded conversion. From here you can:
+You now have a running Cliq instance with a program, a promoter, a link, and recorded conversions. From here you can:
 
-- **Configure commission functions** — define rules that generate commissions when signups or purchases occur.
-- **Set up webhooks** — register URLs to receive CloudEvents in real time when conversions are recorded.
-- **Explore the API reference** — every endpoint is documented with full request/response schemas.
-- **Add team members** — invite other users to your program with admin or manager roles.
+- **Refine commission functions** — add conditions, signup rewards, or circle switches. See [Concepts](/concepts).
+- **[Set up webhooks](/events/overview)** — register URLs to receive CloudEvents in real time when conversions are recorded.
+- **[Explore the API reference](/api-reference/introduction)** — every endpoint is documented with full request/response schemas.
+- **[Add team members](/api-reference/users/invite-user)** — invite other users to your program as admins, editors, or viewers.
