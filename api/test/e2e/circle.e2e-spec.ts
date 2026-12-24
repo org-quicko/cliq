@@ -21,6 +21,7 @@ import {
 import {
 	circleListMetadata,
 	circleRows,
+	commissionFunctionBody,
 	createCircle,
 	createProgramWithRoles,
 	ProgramWithRoles,
@@ -303,6 +304,46 @@ describe('circles (e2e)', () => {
 				.get(`${circlesPath(f)}/${gold.circleId}`)
 				.set(...asUser(app, f.admin))
 				.expect(404);
+		});
+
+		it('refuses to delete a circle that has promoters, and says why', async () => {
+			const f = await createProgramWithRoles(dataSource);
+			const gold = await createCircle(dataSource, f.program, 'Gold');
+			await createPromoter(dataSource, f.program, gold);
+
+			const response = await request(app.getHttpServer())
+				.delete(`${circlesPath(f)}/${gold.circleId}`)
+				.set(...asUser(app, f.admin))
+				.expect(400);
+
+			expect(response.body.message).toMatch(/promoters/i);
+			expect(
+				await dataSource
+					.getRepository(Circle)
+					.existsBy({ circleId: gold.circleId }),
+			).toBe(true);
+		});
+
+		it('refuses to delete a circle that has functions, and says why', async () => {
+			const f = await createProgramWithRoles(dataSource);
+			const gold = await createCircle(dataSource, f.program, 'Gold');
+			await request(app.getHttpServer())
+				.post(`/api/programs/${f.program.programId}/functions`)
+				.set(...asUser(app, f.admin))
+				.send(commissionFunctionBody(gold.circleId))
+				.expect(201);
+
+			const response = await request(app.getHttpServer())
+				.delete(`${circlesPath(f)}/${gold.circleId}`)
+				.set(...asUser(app, f.admin))
+				.expect(400);
+
+			expect(response.body.message).toMatch(/functions/i);
+			expect(
+				await dataSource
+					.getRepository(Circle)
+					.existsBy({ circleId: gold.circleId }),
+			).toBe(true);
 		});
 	});
 
