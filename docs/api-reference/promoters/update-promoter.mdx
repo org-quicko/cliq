@@ -1,7 +1,7 @@
 ---
 title: "Update a Promoter's Information — Cliq API Reference"
 sidebarTitle: "Update Promoter"
-description: "PATCH /api/programs/:program_id/promoters/:promoter_id — Partially update a promoter's name or logo URL within a program. Requires a Bearer Token."
+description: "PATCH /api/programs/:program_id/promoters/:promoter_id — Partially update a promoter's name or logo URL within a program. Requires a Bearer Token or program API key."
 ---
 
 Use this endpoint to update one or more fields on an existing promoter within a program. All body fields are optional — only the fields you include will be updated, leaving the rest unchanged. This follows standard HTTP `PATCH` semantics.
@@ -15,7 +15,7 @@ PATCH /api/programs/:program_id/promoters/:promoter_id
 ## Authentication
 
 <Note>
-  A valid **Bearer Token** is required. Include it as `Authorization: Bearer <token>`.
+  One of: a **Bearer Token** of an `admin` or `editor` member of the promoter, a **Bearer Token** of a platform super admin or of a user with the `admin` role in the program; or a program **API key** (`x-api-key` and `x-api-secret` headers). Member viewers and promoter API keys receive `403 Forbidden`. The promoter must be enrolled in the program.
 </Note>
 
 ## Request
@@ -37,36 +37,43 @@ PATCH /api/programs/:program_id/promoters/:promoter_id
 </ParamField>
 
 <ParamField body="logo_url" type="string">
-  New publicly accessible URL for the promoter's logo. Must be a valid URL string. Omit to keep the existing value.
+  New publicly accessible URL for the promoter's logo. Any string is accepted. Omit to keep the existing value.
 </ParamField>
 
 ## Response
 
 A successful request returns HTTP `200 OK`.
 
+<ResponseField name="code" type="number">
+  HTTP status code of the response (`200`).
+</ResponseField>
+
 <ResponseField name="message" type="string">
   `"Successfully updated promoter."`
 </ResponseField>
 
-<ResponseField name="result" type="object">
-  <Expandable title="result">
+<ResponseField name="data" type="object">
+  <Expandable title="data">
     <ResponseField name="promoter_id" type="string (uuid)">
-      Unique identifier of the updated promoter.
+      Unique identifier for the promoter.
     </ResponseField>
     <ResponseField name="name" type="string">
-      Updated display name of the promoter.
+      Display name of the promoter.
     </ResponseField>
     <ResponseField name="logo_url" type="string">
-      Updated logo URL, if provided.
+      URL of the promoter's logo, if set.
     </ResponseField>
     <ResponseField name="status" type="string">
-      Current status of the promoter: `active` | `archived`.
+      `active` or `archived`.
     </ResponseField>
     <ResponseField name="accepted_terms_and_conditions" type="boolean">
       Whether the promoter has accepted the program's terms and conditions.
     </ResponseField>
+    <ResponseField name="created_at" type="string (ISO 8601)">
+      When the promoter was created.
+    </ResponseField>
     <ResponseField name="updated_at" type="string (ISO 8601)">
-      Timestamp reflecting the most recent update.
+      When the promoter was last updated.
     </ResponseField>
   </Expandable>
 </ResponseField>
@@ -88,7 +95,8 @@ curl -X PATCH https://your-cliq-instance.com/api/programs/a1b2c3d4-0000-0000-000
 | Code | Meaning |
 |---|---|
 | `200 OK` | Promoter updated successfully. |
-| `400 Bad Request` | Validation failed — check field types and URL format. |
-| `401 Unauthorized` | Missing or invalid Bearer Token. |
-| `403 Forbidden` | Authenticated member lacks permission to update this promoter. |
-| `404 Not Found` | No promoter found for the provided IDs. |
+| `400 Bad Request` | A field has the wrong type, or the body has an unknown property. |
+| `401 Unauthorized` | Missing or invalid credentials. |
+| `403 Forbidden` | The caller cannot update this promoter. |
+| `404 Not Found` | No promoter found with the given `promoter_id`. |
+| `500 Internal Server Error` | The promoter is not enrolled in the program. |

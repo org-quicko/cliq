@@ -4,7 +4,7 @@ sidebarTitle: "Remove Promoter"
 description: "DELETE /api/programs/:program_id/circles/:circle_id/promoters/:promoter_id — Remove a promoter from a circle, returning them to the default segment."
 ---
 
-Use this endpoint to remove a specific promoter from a circle. After removal, the promoter is no longer associated with that circle's commission rules. If your program relies on circles to gate commission functions, ensure you reassign the promoter to another circle after removing them to prevent them from falling back to default-circle behavior unintentionally.
+Use this endpoint to remove a specific promoter from a circle. After removal, the circle's functions no longer apply to the promoter. The API does not add them to another circle. A promoter who belongs to no circle triggers no functions, so add them to another circle if they should keep earning.
 
 ## Method and Path
 
@@ -15,7 +15,7 @@ DELETE /api/programs/:program_id/circles/:circle_id/promoters/:promoter_id
 ## Authentication
 
 <Note>
-  A valid **Bearer Token** is required. Include it in every request as `Authorization: Bearer <token>`.
+  Send a program user **Bearer Token** (`Authorization: Bearer <token>`) or a program **API key** (`x-api-key` and `x-api-secret`). Program users need the admin or editor role. Promoter API keys and promoter member tokens are rejected.
 </Note>
 
 ## Request
@@ -36,11 +36,17 @@ DELETE /api/programs/:program_id/circles/:circle_id/promoters/:promoter_id
 
 ## Response
 
-A successful request returns HTTP `204 No Content`.
+A successful request returns HTTP `200 OK`.
+
+<ResponseField name="code" type="number">
+  HTTP status code of the response (`200`).
+</ResponseField>
 
 <ResponseField name="message" type="string">
   `"Successfully removed promoter from circle."`
 </ResponseField>
+
+The response has no `data` field.
 
 ## Example
 
@@ -53,8 +59,7 @@ curl -X DELETE https://your-cliq-instance.com/api/programs/a1b2c3d4-0000-0000-00
 
 | Code | Meaning |
 |---|---|
-| `204 No Content` | Promoter was successfully removed from the circle. |
-| `400 Bad Request` | Invalid parameters — check that all IDs are valid UUIDs. |
-| `401 Unauthorized` | Missing or invalid Bearer Token. |
+| `200 OK` | Promoter was successfully removed from the circle. |
+| `400 Bad Request` | The promoter is not in this circle, or the request used a promoter member token. |
+| `401 Unauthorized` | Missing or invalid credentials. |
 | `403 Forbidden` | Authenticated caller lacks permission to modify circle membership. |
-| `404 Not Found` | The specified circle or promoter does not exist in this program. |

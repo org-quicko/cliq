@@ -4,7 +4,7 @@ sidebarTitle: "Update User"
 description: "Update a Cliq admin user's profile information including first name, last name, email, or password. All fields are optional. Requires Bearer token."
 ---
 
-The Update User endpoint allows you to modify an existing admin user's profile. All fields in the request body are optional — only the fields you provide will be updated. To change a user's password, supply both `current_password` and `new_password`. A valid Bearer token with update permissions is required.
+The Update User endpoint allows you to modify an existing admin user's profile. All fields in the request body are optional — only the fields you provide will be updated. To change a user's password, supply both `current_password` and `new_password`. A user's Bearer token with update permission is required.
 
 ## Endpoint
 
@@ -15,7 +15,7 @@ PATCH /api/users/:user_id
 ## Authentication
 
 <Warning>
-  This endpoint requires authentication. Include a valid Bearer token in the `Authorization` header.
+  This endpoint requires authentication. Include a user's Bearer token in the `Authorization` header. You can update your own account. An `admin` or `super_admin` of a program can also update users who belong to that program. API keys and member tokens are refused.
 </Warning>
 
 ## Path Parameters
@@ -29,7 +29,7 @@ PATCH /api/users/:user_id
 All fields are optional. Include only the fields you wish to change.
 
 <ParamField body="email" type="string">
-  A new email address for the user. Must be a valid email format.
+  A new email address for the user. Must be a valid email format and not used by another user. Stored in lowercase.
 </ParamField>
 
 <ParamField body="first_name" type="string">
@@ -41,7 +41,7 @@ All fields are optional. Include only the fields you wish to change.
 </ParamField>
 
 <ParamField body="current_password" type="string">
-  The user's current password. Required when changing the password.
+  The current password of the account being updated. Required when changing the password.
 </ParamField>
 
 <ParamField body="new_password" type="string">
@@ -50,12 +50,16 @@ All fields are optional. Include only the fields you wish to change.
 
 ## Response
 
+<ResponseField name="code" type="number">
+  The HTTP status code of the response. Example: `200`
+</ResponseField>
+
 <ResponseField name="message" type="string">
   A human-readable confirmation message. Example: `"Successfully updated user information."`
 </ResponseField>
 
-<ResponseField name="result" type="object">
-  The updated user object reflecting the new values.
+<ResponseField name="data" type="object">
+  The updated user: `user_id`, `email`, `first_name`, `last_name`, `role` (platform role), `created_at`, and `updated_at`.
 </ResponseField>
 
 ## Example Request
@@ -76,14 +80,15 @@ curl -X PATCH https://your-cliq-instance.com/api/users/a1b2c3d4-e5f6-7890-abcd-e
 
 ```json
 {
+  "code": 200,
   "message": "Successfully updated user information.",
-  "result": {
+  "data": {
     "user_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
     "email": "jane.doe@example.com",
     "first_name": "Janet",
     "last_name": "Doe",
     "role": "super_admin",
-    "status": "active",
+    "created_at": "2024-01-15T10:30:00.000Z",
     "updated_at": "2024-01-16T09:00:00.000Z"
   }
 }
@@ -91,10 +96,9 @@ curl -X PATCH https://your-cliq-instance.com/api/users/a1b2c3d4-e5f6-7890-abcd-e
 
 ## Status Codes
 
-| Status Code | Description                                                        |
-|-------------|---------------------------------------------------------------------|
-| `204`       | No Content — user information updated successfully.                |
-| `400`       | Bad Request — invalid field values or mismatched password.         |
-| `401`       | Unauthorized — missing or invalid Bearer token.                    |
-| `403`       | Forbidden — caller does not have permission to update this user.   |
-| `404`       | Not Found — no user exists with the given `user_id`.               |
+| Status Code | Description |
+|-------------|-------------|
+| `200` | OK — user information updated successfully. |
+| `400` | Bad Request — invalid or unknown field, only one of `current_password` / `new_password`, wrong current password, or email already in use. |
+| `401` | Unauthorized — missing or invalid credentials. |
+| `403` | Forbidden — `"Forbidden resource"`. The caller may not update this user, or the `user_id` is unknown. |

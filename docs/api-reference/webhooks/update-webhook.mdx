@@ -14,7 +14,7 @@ PATCH /api/programs/:program_id/webhooks/:webhook_id
 
 ## Authentication
 
-All requests require a Bearer token in the `Authorization` header.
+Send a program user Bearer token in the `Authorization` header, or a program API key in the `x-api-key` and `x-api-secret` headers. Program users need the admin or editor role. Promoter API keys and promoter member tokens are rejected.
 
 ```bash
 Authorization: Bearer <your_token>
@@ -32,7 +32,7 @@ Authorization: Bearer <your_token>
 
 ## Request Body
 
-All fields are optional. At least one field should be provided.
+All fields are optional, but you must send at least one.
 
 <ParamField body="url" type="string">
   New endpoint URL for webhook delivery. Must be a non-empty string.
@@ -43,21 +43,27 @@ All fields are optional. At least one field should be provided.
 </ParamField>
 
 <ParamField body="events" type="array">
-  Replacement list of event type strings to subscribe to. This replaces the existing events list entirely. Must be a non-empty array. Available events:
+  Replacement list of event type strings to subscribe to. This replaces the existing events list entirely. Must be a non-empty array. Use the short names. Each event can belong to only one webhook in a program. Available events:
 
   | Event | Description |
   |-------|-------------|
-  | `in.org.quicko.cliq.signup.created` | A new signup conversion was recorded. |
-  | `in.org.quicko.cliq.purchase.created` | A new purchase conversion was recorded. |
-  | `in.org.quicko.cliq.commission.created` | A commission was generated. |
-  | `in.org.quicko.cliq.contact.created` | A new contact was created in the program. |
+  | `signup.created` | A new signup conversion was recorded. |
+  | `purchase.created` | A new purchase conversion was recorded. |
+  | `commission.created` | A commission was generated. |
+  | `contact.created` | A signup created a new contact. |
 </ParamField>
 
 ## Response
 
+<ResponseField name="code" type="number">
+  HTTP status code of the response (`200`).
+</ResponseField>
+
 <ResponseField name="message" type="string">
   Confirmation message — `"Successfully updated webhook {webhook_id} for Program {program_id}"`
 </ResponseField>
+
+The response has no `data` field.
 
 ## Examples
 
@@ -80,8 +86,8 @@ curl -X PATCH https://your-cliq-instance.com/api/programs/prog_abc123/webhooks/w
   -H "Content-Type: application/json" \
   -d '{
     "events": [
-      "in.org.quicko.cliq.commission.created",
-      "in.org.quicko.cliq.contact.created"
+      "commission.created",
+      "contact.created"
     ]
   }'
 ```
@@ -90,6 +96,7 @@ curl -X PATCH https://your-cliq-instance.com/api/programs/prog_abc123/webhooks/w
 
 ```json
 {
+  "code": 200,
   "message": "Successfully updated webhook wh_uuid_here for Program prog_abc123"
 }
 ```
@@ -99,7 +106,6 @@ curl -X PATCH https://your-cliq-instance.com/api/programs/prog_abc123/webhooks/w
 | Status | Description |
 |--------|-------------|
 | `200 OK` | Webhook updated successfully. |
-| `400 Bad Request` | Validation error in the request body. |
-| `401 Unauthorized` | Missing or invalid Bearer token. |
+| `400 Bad Request` | Validation error, no fields sent, the webhook does not exist in this program, or an event already belongs to another webhook. |
+| `401 Unauthorized` | Missing or invalid credentials. |
 | `403 Forbidden` | Token does not have permission to update this webhook. |
-| `404 Not Found` | No webhook found with the given ID in this program. |

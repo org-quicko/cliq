@@ -8,19 +8,19 @@ Understanding the Cliq data model makes it much easier to integrate the API corr
 
 ## Entity Hierarchy
 
-Cliq organises its data in a clear parent-child tree. Working from the top down:
+Most Cliq data belongs to a program:
 
-1. **Program** — the root object. Everything else lives inside a program.
-2. **User** — a team member who manages the program (not a promoter).
-3. **Promoter** — an affiliate enrolled in a program who earns commissions.
+1. **Program** — the root object for an affiliate campaign.
+2. **User** — a team member who manages programs (not a promoter).
+3. **Promoter** — an affiliate who registers for a program and earns commissions.
 4. **Member** — a person on a promoter's team who can log into the promoter portal.
-5. **Circle** — a labelled segment of promoters within a program, used for applying commission rules.
+5. **Circle** — a group of promoters within a program. Commission rules are attached to circles.
 6. **Link** — a referral link belonging to a promoter, identified by its `ref_val`.
-7. **Function** — a commission rule scoped to a program (or circle) that fires on conversions.
+7. **Function** — a rule in a circle that runs on conversions.
 8. **Contact** — an end user who arrived via a referral link and performed a conversion.
 9. **Signup / Purchase** — the two conversion event types recorded when a contact acts.
-10. **Commission** — a reward record generated automatically when a function's conditions are met.
-11. **Webhook** — a URL endpoint that receives CloudEvents when conversions happen.
+10. **Commission** — a reward record generated when a function's conditions are met.
+11. **Webhook** — a URL that receives events from a program or a promoter.
 
 ---
 
@@ -39,24 +39,28 @@ Cliq organises its data in a clear parent-child tree. Working from the top down:
     | `name` | string | Display name of the program |
     | `website` | URL | The canonical URL of the product being promoted |
     | `currency` | string | ISO 4217 currency code used for commission amounts (e.g. `USD`) |
-    | `visibility` | `public` \| `private` | Whether promoters can self-register (`public`) or must be invited (`private`) |
-    | `referral_key_type` | `email` \| `phone` | The identifier type used to build referral link keys |
+    | `visibility` | `public` \| `private` | Promoters can register for a `public` program. Registration for a `private` program is rejected |
+    | `referral_key_type` | `email` \| `phone` | The contact field that identifies a referred contact. Conversions must include it |
     | `theme_color` | string | Hex color used to brand the promoter portal for this program |
-    | `time_zone` | string | IANA time zone identifier for date-based reporting |
-    | `terms_and_conditions` | string | Optional T&C text that promoters must accept before going live |
+    | `time_zone` | string | Time zone of the program, for example `Asia/Kolkata` |
+    | `date_format` | `DD/MM/YYYY` \| `YYYY/MM/DD` \| `MM/DD/YYYY` | Optional. Defaults to `DD/MM/YYYY` |
+    | `logo_url` | URL | Optional program logo |
+    | `terms_and_conditions` | string | Optional Terms that a promoter accepts when registering for the program |
 
-    Programs are created by authenticated **Users** via `POST /api/programs`. The creating user becomes the first admin of the program.
+    Only the platform super admin can create programs, in the admin portal or with `POST /api/programs`. Each new program gets a default circle named `DEFAULT_CIRCLE`.
   </Accordion>
 
   <Accordion title="User" icon="user">
     A **User** is a team member who manages one or more programs through the Cliq API or admin panel. Users are distinct from promoters — they are the operators of the platform, not the affiliates.
 
-    Users authenticate with `POST /api/users/login` and receive a JWT `access_token`. Within each program a user can hold one of two roles:
+    Users authenticate with `POST /api/users/login` and receive a JWT `access_token`. The first account is created with `POST /api/users/signup` (or at `/admin/setup`) and becomes the platform super admin. After that, signup is closed. Add more users to a program with `POST /api/programs/:program_id/invite`, sending their email, password, name, and role. The role defaults to `viewer`.
 
-    - **Admin** — full access: create/edit the program, manage users and promoters, view all reports.
-    - **Manager** — limited access: view data and manage promoters, but cannot change program settings or manage other users.
+    Within a program a user holds one of these roles:
 
-    Users are created via the public `POST /api/users/signup` endpoint, then added to a specific program by an existing admin using `POST /api/programs/:program_id/invite`.
+    - **Super admin** — full access, including creating and deleting programs.
+    - **Admin** — update the program, manage the team, promoters, links, circles, functions, webhooks, and API keys.
+    - **Editor** — view program data and manage links, circles, functions, and webhooks.
+    - **Viewer** — read-only access.
   </Accordion>
 
   <Accordion title="Promoter" icon="megaphone">
@@ -69,30 +73,30 @@ Cliq organises its data in a clear parent-child tree. Working from the top down:
     | `promoter_id` | UUID | Unique identifier |
     | `name` | string | Display name |
     | `logo_url` | string (URL) | Optional logo shown in the promoter portal |
-    | `status` | enum | Active/inactive status of the promoter |
-    | `accepted_terms_and_conditions` | boolean | Whether the promoter has accepted the program's T&C |
+    | `status` | `active` \| `archived` | Status of the promoter |
+    | `accepted_terms_and_conditions` | boolean | Whether the promoter has accepted the program's terms |
 
-    Promoters are created by program users via `POST /api/programs/:program_id/promoters`. Once created, Cliq automatically generates a default referral link for the promoter.
+    Program users, members, and program API keys can create a promoter with `POST /api/programs/:program_id/promoters`. A member who creates a promoter becomes its admin.
+
+    A new promoter is not yet part of the program. Register it with `POST /api/programs/:program_id/promoters/:promoter_id/register` and `"accepted_terms_and_conditions": true`. This adds the promoter to the default circle, or to the circle in the `circle_id` query parameter. Registration works only for `public` programs. Links are not created automatically.
 
     <Note>
-      Promoters are separate from Users. A promoter logs into the **promoter portal** via a Member account; a user logs into the admin API directly.
+      Promoters are separate from Users. A promoter logs into the **promoter portal** via a Member account; a user logs into the admin portal or calls the API.
     </Note>
   </Accordion>
 
   <Accordion title="Member" icon="users">
     A **Member** is a person who belongs to a promoter's team and can log into the promoter portal to view their referrals, conversions, and commissions.
 
-    A promoter can have multiple members with different roles (e.g. an admin member who manages the team, and read-only members who just view reports). Members authenticate via `POST /api/programs/:program_id/members/login` and receive their own JWT, scoped to the promoter they belong to.
+    A promoter can have several members. Each has a role: **admin** (manages the promoter, team, links, API keys, and webhooks), **editor** (manages links and promoter webhooks), or **viewer** (read-only). Within one program, a member can be active in only one promoter.
 
-    Members are invited to a promoter by program users via `POST /api/programs/:program_id/promoters/:promoter_id/members`.
+    Members sign up with `POST /api/programs/:program_id/members/signup` or in the promoter portal, and log in with `POST /api/programs/:program_id/members/login`. A promoter admin or program admin can add a member to a promoter with `POST /api/programs/:program_id/promoters/:promoter_id/members`.
   </Accordion>
 
   <Accordion title="Circle" icon="circle-dot">
-    A **Circle** is a named segment of promoters within a program. Circles let you apply different commission rules (Functions) to different groups of affiliates.
+    A **Circle** is a named group of promoters within a program. Every function belongs to a circle, and it runs only for promoters in that circle. Circles let you apply different commission rules to different groups of affiliates.
 
-    For example, you might have a `"VIP"` circle for top-performing promoters who earn a higher commission rate, and a `"Standard"` circle for everyone else. When a promoter is placed into a circle, any Functions scoped to that circle apply to their conversions instead of the program-level defaults.
-
-    Circles also support a `switch_circle` effect type in Functions, meaning a conversion event can automatically move a promoter from one circle to another — useful for milestone-based tier upgrades.
+    Every program starts with `DEFAULT_CIRCLE`, which registered promoters join unless another circle is given. For example, you can add a `"VIP"` circle with a higher commission rate, and use a `switch_circle` function to move a promoter there when they reach a milestone.
   </Accordion>
 
   <Accordion title="Link" icon="link">
@@ -103,50 +107,67 @@ Cliq organises its data in a clear parent-child tree. Working from the top down:
     | Field | Type | Description |
     |---|---|---|
     | `link_id` | UUID | Unique identifier |
-    | `ref_val` | string | The short referral code embedded in the link URL (e.g. `jane-abc123`) |
+    | `name` | string | Label for the link |
+    | `ref_val` | string | The referral code you choose, unique within the program (e.g. `jane-abc123`) |
+    | `status` | `active` \| `archived` | Only active links accept conversions |
     | `promoter_id` | UUID | The promoter this link belongs to |
 
-    Every signup and purchase conversion must include the `ref_val` of the link that originated the referral. Cliq uses this value to look up the promoter and apply the correct commission functions.
+    Every signup and purchase conversion must include the `ref_val` of the link that originated the referral. Cliq uses this value to look up the link and its promoter.
 
-    A promoter can have multiple links — useful for tracking performance across different channels (email, Twitter, blog, etc.).
+    Create links with `POST /api/programs/:program_id/promoters/:promoter_id/links` after the promoter has registered. A promoter can have multiple links — useful for tracking performance across different channels (email, Twitter, blog, etc.).
   </Accordion>
 
   <Accordion title="Function" icon="function">
-    A **Function** is a commission rule that Cliq evaluates automatically every time a conversion event (signup or purchase) is recorded for a promoter in a program.
+    A **Function** is a rule in a circle that Cliq evaluates when a signup or purchase is recorded for a promoter in that circle.
 
     **Key fields:**
 
     | Field | Type | Description |
     |---|---|---|
-    | `trigger` | `signup` \| `purchase` | The conversion event type that activates this function |
-    | `effect_type` | `generate_commission` \| `switch_circle` | What happens when the function fires |
-    | `conditions` | array | Optional conditions that must be true for the function to fire (e.g. minimum purchase amount) |
+    | `name` | string | Label for the function |
+    | `circle_id` | UUID | The circle the function belongs to. Always send it |
+    | `trigger` | `signup` \| `purchase` | The conversion type that activates this function |
+    | `effect_type` | `generate_commission` \| `switch_circle` | What happens when the function runs |
+    | `effect` | object | `{"commission": {"commission_type": "fixed" or "percentage", "commission_value": 10}}`, or `{"target_circle_id": "..."}` |
+    | `conditions` | array | Optional. All conditions must be true |
+    | `status` | `active` \| `inactive` | Only active functions run |
 
-    When `effect_type` is `generate_commission`, Cliq creates a Commission record for the promoter. When it is `switch_circle`, the promoter is moved into a different Circle.
+    Each condition has the form `{"condition": {"parameter": "...", "operator": "...", "value": ...}}`:
 
-    Functions can be scoped at the program level (applying to all promoters) or at the circle level (applying only to promoters in that circle). Circle-level functions take precedence over program-level ones.
+    | Parameter | Compared against | Operators |
+    |---|---|---|
+    | `revenue` | The promoter's total revenue, not the amount of one purchase | `equals`, `greater_than`, `less_than`, `greater_than_or_equal_to`, `less_than_or_equal_to` |
+    | `no. of signups` | The promoter's total signups | Same as above |
+    | `no. of purchases` | The promoter's total purchases | Same as above |
+    | `item_id` | The item ID of the purchase | `equals`, `contains` (the configured value contains the item ID) |
+
+    A percentage commission is calculated on the purchase amount. A percentage commission on a signup is zero.
+
+    Every matching function runs. Commission functions run first, then circle switches.
   </Accordion>
 
   <Accordion title="Contact" icon="address-book">
     A **Contact** is an end user who arrived via a referral link and performed at least one conversion action — either a signup or a purchase.
 
-    Contacts are created implicitly by Cliq when `POST /api/signups` or `POST /api/purchases` is called. You do not create them directly. Each contact is associated with the promoter whose link was used, and a contact record is reused if the same `external_id` or email appears in a later conversion for the same program.
+    Contacts are created by Cliq when you call `POST /api/signups` or `POST /api/purchases`. You do not create them directly. Within a program, Cliq matches a contact by email or phone, according to the program's `referral_key_type`. A purchase reuses the matching contact. A second signup for the same contact returns `409 Conflict`.
 
     **Common fields passed when recording a conversion:**
 
     | Field | Required | Description |
     |---|---|---|
     | `ref_val` | Yes | The referral link code |
-    | `email` | No | Contact's email address |
+    | `email` | If `referral_key_type` is `email` | Contact's email address |
+    | `phone` | If `referral_key_type` is `phone` | Contact's phone number, 8 to 13 digits |
     | `first_name` | No | Contact's first name |
     | `last_name` | No | Contact's last name |
     | `external_id` | No | Your system's identifier for this user |
+    | `utm_params` | No | UTM parameters of the referral |
   </Accordion>
 
   <Accordion title="Signup" icon="user-plus">
     A **Signup** is a conversion event recorded when a contact registers or creates an account via a referral link. It is the lighter of the two conversion types — no monetary amount is required.
 
-    Record a signup via `POST /api/signups` using API key authentication. The `ref_val` field is required; all other contact fields are optional but recommended for deduplication and reporting.
+    Record a signup via `POST /api/signups` using API key authentication. `ref_val` and the program's referral key (`email` or `phone`) are required.
 
     ```json
     {
@@ -158,11 +179,11 @@ Cliq organises its data in a clear parent-child tree. Working from the top down:
     }
     ```
 
-    If a Function with `trigger: signup` exists for the promoter's program or circle, Cliq evaluates it immediately and may generate a commission.
+    Cliq then evaluates the `signup` functions of the promoter's circles.
   </Accordion>
 
   <Accordion title="Purchase" icon="credit-card">
-    A **Purchase** is a conversion event recorded when a contact makes a monetary transaction via a referral link. Unlike a signup, a purchase requires an `amount` and an `item_id`.
+    A **Purchase** is a conversion event recorded when a contact makes a monetary transaction via a referral link. Unlike a signup, a purchase also requires an `amount` and an `item_id`.
 
     Record a purchase via `POST /api/purchases` using API key authentication.
 
@@ -176,7 +197,7 @@ Cliq organises its data in a clear parent-child tree. Working from the top down:
     }
     ```
 
-    Cliq evaluates any Function with `trigger: purchase` for the promoter's program or circle, checking conditions like minimum `amount`, and generates a commission if the conditions are satisfied.
+    Cliq then evaluates the `purchase` functions of the promoter's circles.
   </Accordion>
 
   <Accordion title="Commission" icon="coins">
@@ -186,7 +207,7 @@ Cliq organises its data in a clear parent-child tree. Working from the top down:
     - `GET /api/programs/:program_id/commissions` — all commissions across a program
     - `GET /api/programs/:program_id/promoters/:promoter_id/commissions` — commissions for a specific promoter
 
-    Commissions carry the `conversion_type` (signup or purchase), the amount calculated, and references to the underlying contact and link.
+    Commissions carry the `conversion_type` (signup or purchase), the commission amount, the revenue, and references to the contact, promoter, and link.
 
     <Note>
       Cliq calculates commission amounts based on the rules defined in your Functions. The actual payout process (bank transfer, PayPal, etc.) is handled outside of Cliq.
@@ -194,11 +215,12 @@ Cliq organises its data in a clear parent-child tree. Working from the top down:
   </Accordion>
 
   <Accordion title="Webhook" icon="satellite-dish">
-    A **Webhook** is a URL endpoint registered to receive CloudEvents when conversion events occur in Cliq. Webhooks let your downstream systems (CRMs, email platforms, payment processors) react to referral activity in real time.
+    A **Webhook** is a URL that receives CloudEvents-style `POST` requests, so your downstream systems (CRMs, email platforms, payment processors) can react to referral activity.
 
-    Register a webhook via `POST /api/programs/:program_id/webhooks`. Cliq sends an HTTP `POST` to your URL with a CloudEvents-formatted JSON payload each time a qualifying event fires.
+    - **Program webhooks**, managed with `/api/programs/:program_id/webhooks`, can subscribe to `contact.created`, `signup.created`, `purchase.created`, and `commission.created`. Each event can be assigned to only one webhook in a program.
+    - **Promoter webhooks**, managed by members or promoter API keys with `/api/programs/:program_id/promoters/:promoter_id/webhooks`, receive signup, purchase, and commission events for that promoter.
 
-    Webhooks can be scoped per promoter (promoter-level webhooks) or at the program level. Promoter-level webhooks are managed via `POST /api/programs/:program_id/promoters/:promoter_id/webhooks`.
+    You provide a `url`, a `secret`, and a list of `events`. Each request carries an `x-webhook-signature` header: the hex HMAC-SHA256 of the event's `data` object, keyed with your secret. Cliq tries each delivery up to three times.
 
     <Tip>
       Use a service like [webhook.site](https://webhook.site) to inspect incoming payloads during development before wiring up your production endpoint.

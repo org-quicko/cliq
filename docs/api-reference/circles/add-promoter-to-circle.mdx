@@ -4,7 +4,7 @@ sidebarTitle: "Add Promoters"
 description: "POST /api/programs/:program_id/circles/:circle_id/promoters — Assign one or more promoters to a circle to apply its commission rules to them."
 ---
 
-Use this endpoint to add one or more promoters to a specific circle within a program. Supplying an array of promoter UUIDs moves those promoters into the target circle, which determines which commission function applies to their conversions. A promoter can belong to only one circle at a time — adding them to a new circle removes them from their previous one.
+Use this endpoint to add one or more promoters to a specific circle within a program. Supplying an array of promoter UUIDs adds those promoters to the circle, which makes the circle's functions apply to their conversions. A promoter can belong to more than one circle. Adding them to a circle does not remove them from any other circle. To move a promoter, also [remove them](/api-reference/circles/remove-promoter-from-circle) from the old circle.
 
 ## Method and Path
 
@@ -15,7 +15,7 @@ POST /api/programs/:program_id/circles/:circle_id/promoters
 ## Authentication
 
 <Note>
-  A valid **Bearer Token** is required. Include it in every request as `Authorization: Bearer <token>`.
+  Send a program user **Bearer Token** (`Authorization: Bearer <token>`) or a program **API key** (`x-api-key` and `x-api-secret`). Program users need the admin or editor role. Promoter API keys and promoter member tokens are rejected.
 </Note>
 
 ## Request
@@ -33,16 +33,22 @@ POST /api/programs/:program_id/circles/:circle_id/promoters
 ### Body Parameters
 
 <ParamField body="promoters" type="array of strings (uuid)" required>
-  List of promoter UUIDs to add to the circle. Must contain at least one UUID.
+  Array of promoter UUIDs to add to the circle. The API only checks that the value is an array.
 </ParamField>
 
 ## Response
 
 A successful request returns HTTP `201 Created`.
 
+<ResponseField name="code" type="number">
+  HTTP status code of the response (`201`).
+</ResponseField>
+
 <ResponseField name="message" type="string">
   `"Successfully added promoters to circle."`
 </ResponseField>
+
+The response has no `data` field.
 
 ## Example
 
@@ -63,7 +69,7 @@ curl -X POST https://your-cliq-instance.com/api/programs/a1b2c3d4-0000-0000-0000
 | Code | Meaning |
 |---|---|
 | `201 Created` | Promoters were successfully added to the circle. |
-| `400 Bad Request` | Validation failed — ensure `promoters` is a non-empty array of valid UUIDs. |
-| `401 Unauthorized` | Missing or invalid Bearer Token. |
+| `400 Bad Request` | Validation failed — `promoters` is not an array, the body has unknown fields, or the request used a promoter member token. |
+| `401 Unauthorized` | Missing or invalid credentials. |
 | `403 Forbidden` | Authenticated caller lacks permission to modify circle membership. |
-| `404 Not Found` | The specified circle or one of the promoter IDs does not exist. |
+| `500 Internal Server Error` | The circle or one of the promoter IDs does not exist. |

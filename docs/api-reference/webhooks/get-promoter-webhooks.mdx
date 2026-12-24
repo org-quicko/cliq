@@ -1,0 +1,119 @@
+---
+title: "List Promoter Webhooks | Cliq API Reference"
+sidebarTitle: "Get Promoter Webhooks"
+description: "Retrieve a paginated list of a promoter's webhooks in a program."
+---
+
+Returns the webhooks registered for one promoter in a program.
+
+## Endpoint
+
+```text
+GET /api/programs/:program_id/promoters/:promoter_id/webhooks
+```
+
+## Authentication
+
+Send a promoter member Bearer token in the `Authorization` header, or a promoter API key in the `x-api-key` and `x-api-secret` headers. Allowed callers: members of this promoter (any role), and this promoter's API key. Program users and program API keys are rejected with `403`.
+
+## Path Parameters
+
+<ParamField path="program_id" type="string" required>
+  The UUID of the program.
+</ParamField>
+
+<ParamField path="promoter_id" type="string" required>
+  The UUID of the promoter.
+</ParamField>
+
+## Query Parameters
+
+<ParamField query="skip" type="number">
+  Number of records to skip. Defaults to `0`.
+</ParamField>
+
+<ParamField query="take" type="number">
+  Maximum number of records to return. Defaults to `10`.
+</ParamField>
+
+## Response
+
+<ResponseField name="code" type="number">
+  HTTP status code of the response (`200`).
+</ResponseField>
+
+<ResponseField name="message" type="string">
+  `"Successfully fetched all webhooks for Promoter {promoter_id} in Program {program_id}"`
+</ResponseField>
+
+<ResponseField name="data" type="object">
+  A paginated list: `items` (array of webhooks), `count` (total webhooks, omitted when `0`), `skip` and `take`.
+
+  <Expandable title="Each webhook object">
+    <ResponseField name="webhook_id" type="string">
+      UUID of the webhook.
+    </ResponseField>
+    <ResponseField name="program_id" type="string">
+      UUID of the program.
+    </ResponseField>
+    <ResponseField name="promoter_id" type="string">
+      UUID of the promoter.
+    </ResponseField>
+    <ResponseField name="secret" type="string">
+      The signing secret, in plain text.
+    </ResponseField>
+    <ResponseField name="url" type="string">
+      The registered endpoint URL.
+    </ResponseField>
+    <ResponseField name="events" type="array">
+      Subscribed event names.
+    </ResponseField>
+    <ResponseField name="created_at" type="string">
+      ISO 8601 creation timestamp.
+    </ResponseField>
+    <ResponseField name="updated_at" type="string">
+      ISO 8601 last-updated timestamp.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Example
+
+```bash
+curl -X GET "https://your-cliq-instance.com/api/programs/prog_abc123/promoters/promo_uuid_here/webhooks?skip=0&take=10" \
+  -H "Authorization: Bearer <your_token>"
+```
+
+### Example Response
+
+```json
+{
+  "code": 200,
+  "message": "Successfully fetched all webhooks for Promoter promo_uuid_here in Program prog_abc123",
+  "data": {
+    "items": [
+      {
+        "webhook_id": "wh_uuid_here",
+        "program_id": "prog_abc123",
+        "promoter_id": "promo_uuid_here",
+        "secret": "whsec_a8f3b2c1d0e9...",
+        "url": "https://yourapp.com/webhooks/cliq",
+        "events": ["signup.created", "commission.created"],
+        "created_at": "2024-01-15T10:00:00.000Z",
+        "updated_at": "2024-01-15T10:00:00.000Z"
+      }
+    ],
+    "count": 1,
+    "skip": 0,
+    "take": 10
+  }
+}
+```
+
+## Status Codes
+
+| Status | Description |
+|--------|-------------|
+| `200 OK` | Webhooks fetched. |
+| `401 Unauthorized` | Missing or invalid credentials. |
+| `403 Forbidden` | The caller is not allowed to access this promoter's webhooks. |

@@ -1,15 +1,15 @@
 ---
 title: "contact.created — New Contact Created Event Reference"
 sidebarTitle: "contact.created"
-description: "Fired when a new contact is created via a referral link. Available for program-level webhooks only. Payload includes full contact profile and external ID."
+description: "Fired when a signup creates a new contact. Available for program-level webhooks only. Payload includes full contact profile and external ID."
 ---
 
-The `contact.created` event is published by Cliq whenever a brand-new contact is created via a referral link in a program. This event gives program owners full visibility into each new contact as they enter the referral funnel, including their profile details and external identifier.
+The `contact.created` event is published by Cliq when a signup (`POST /api/signups`) creates a new contact in a program. A purchase that creates a new contact does not publish this event. This event gives program owners full visibility into each new contact as they enter the referral funnel, including their profile details and external identifier.
 
 **Event type:** `in.org.quicko.cliq.contact.created`
 
 <Note>
-This event is available for **program-level webhooks only**. It is not emitted to promoter-level webhooks. Register your webhook via `POST /programs/:program_id/webhooks` and include `in.org.quicko.cliq.contact.created` in the `events` array to receive it.
+This event is available for **program-level webhooks only**. It is not emitted to promoter-level webhooks. Register your webhook via `POST /programs/:program_id/webhooks` and include `contact.created` in the `events` array to receive it.
 </Note>
 
 ## Event Schema
@@ -62,8 +62,8 @@ This event is available for **program-level webhooks only**. It is not emitted t
       The unique ID of the created contact.
     </ResponseField>
 
-    <ResponseField name="email" type="string" required>
-      The email address of the contact.
+    <ResponseField name="email" type="string">
+      The email address of the contact. A program keyed by phone may not have it.
     </ResponseField>
 
     <ResponseField name="first_name" type="string">
@@ -79,7 +79,7 @@ This event is available for **program-level webhooks only**. It is not emitted t
     </ResponseField>
 
     <ResponseField name="external_id" type="string">
-      An external identifier supplied by your system when the signup or purchase was posted.
+      An external identifier supplied by your system when the signup was posted.
     </ResponseField>
 
     <ResponseField name="created_at" type="string (ISO 8601)" required>

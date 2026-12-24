@@ -7,7 +7,7 @@ description: "PATCH /api/programs/:program_id/promoters/:promoter_id/links/:link
 Use this endpoint to soft-delete a referral link belonging to a promoter within a program. Unlike a hard delete, this operation marks the link as archived rather than permanently removing it from the database, ensuring that historical conversion records tied to the link's `ref_val` remain intact and auditable.
 
 <Warning>
-  This endpoint uses the **`PATCH`** HTTP method, not `DELETE`. The operation is a soft delete — the link is archived and its `ref_val` can no longer be used to record new conversions, but all historical data is retained.
+  This endpoint uses the **`PATCH`** HTTP method, not `DELETE`. The operation is a soft delete — the link is archived and its `ref_val` can no longer be used to record new conversions, but all historical data is retained. You cannot create another link with the same `ref_val` in the program.
 </Warning>
 
 ## Method and Path
@@ -19,7 +19,7 @@ PATCH /api/programs/:program_id/promoters/:promoter_id/links/:link_id
 ## Authentication
 
 <Note>
-  A valid **Bearer Token** is required. Include it in every request as `Authorization: Bearer <token>`.
+  Send a **Bearer Token** (`Authorization: Bearer <token>`) or an **API key** (`x-api-key` and `x-api-secret`). Allowed callers: program admins and editors, admins and editors of this promoter, and program API keys. Promoter API keys cannot delete links.
 </Note>
 
 ## Request
@@ -42,12 +42,18 @@ PATCH /api/programs/:program_id/promoters/:promoter_id/links/:link_id
 
 A successful request returns HTTP `200 OK`.
 
+<ResponseField name="code" type="number">
+  HTTP status code of the response (`200`).
+</ResponseField>
+
 <ResponseField name="message" type="string">
   `"Successfully deleted link."`
 </ResponseField>
 
+The response has no `data` field.
+
 <Tip>
-  After soft-deleting a link, use `GET /api/programs/:program_id/promoters/:promoter_id/links/:link_id` to confirm the link's `status` has been set to `archived`.
+  An archived link no longer appears in [List Links](/api-reference/links/get-links).
 </Tip>
 
 ## Example
@@ -61,7 +67,7 @@ curl -X PATCH https://your-cliq-instance.com/api/programs/a1b2c3d4-0000-0000-000
 
 | Code | Meaning |
 |---|---|
-| `200 OK` | Link was successfully soft-deleted (archived). |
-| `401 Unauthorized` | Missing or invalid Bearer Token. |
+| `200 OK` | Link was archived. An unknown `link_id` also returns `200 OK`. |
+| `400 Bad Request` | The promoter is not part of the program or has not accepted its terms and conditions. |
+| `401 Unauthorized` | Missing or invalid credentials. |
 | `403 Forbidden` | Authenticated caller lacks permission to delete this link. |
-| `404 Not Found` | No link exists with the provided `link_id` for this promoter and program. |

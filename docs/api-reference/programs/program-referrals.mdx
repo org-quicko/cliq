@@ -1,7 +1,7 @@
 ---
 title: "List Program Referrals — Cliq API Reference"
 sidebarTitle: "Referrals"
-description: "GET /api/programs/:program_id/referrals — Retrieve a paginated, sortable list of referral view records for an affiliate program. Requires Bearer Token."
+description: "GET /api/programs/:program_id/referrals — Retrieve a paginated, sortable list of referral records for an affiliate program. Requires a user Bearer Token."
 ---
 
 Retrieve the referral view data for a program — a denormalized view that surfaces each referral alongside its attributed promoter, conversion status, and activity timestamps. Results can be searched, sorted, and paginated.
@@ -15,7 +15,7 @@ GET /api/programs/:program_id/referrals
 ## Authentication
 
 <Note>
-  A valid **Bearer Token** is required. Include it as `Authorization: Bearer <token>`.
+  A valid **Bearer Token** of a user who belongs to the program is required. API keys and member tokens receive `403 Forbidden`.
 </Note>
 
 ## Request
@@ -29,11 +29,11 @@ GET /api/programs/:program_id/referrals
 ### Query Parameters
 
 <ParamField query="query" type="string">
-  Free-text search string to filter referrals by name, email, or referral key.
+  Prefix search over the referral's contact information (the email or phone, per the program's `referral_key_type`).
 </ParamField>
 
-<ParamField query="sort_by" type="string">
-  Field to sort results by.
+<ParamField query="sort_by" type="string" required>
+  Field to sort results by. There is no default: omitting it fails with `500`.
 
   Accepted values: `updatedAt` | `createdAt`
 </ParamField>
@@ -56,46 +56,56 @@ GET /api/programs/:program_id/referrals
 
 A successful request returns HTTP `200 OK`.
 
+<ResponseField name="code" type="number">
+  HTTP status code of the response (`200`).
+</ResponseField>
+
 <ResponseField name="message" type="string">
   `"Successfully got program referrals."`
 </ResponseField>
 
-<ResponseField name="result" type="object">
-  <Expandable title="result">
+<ResponseField name="data" type="object">
+  <Expandable title="data">
     <ResponseField name="items" type="array">
-      Array of referral view objects.
-      <Expandable title="referral view object">
-        <ResponseField name="referral_id" type="string (uuid)">
-          Unique identifier for the referral record.
+      Array of referral objects.
+      <Expandable title="referral object">
+        <ResponseField name="contact_id" type="string (uuid)">
+          The referred contact.
         </ResponseField>
         <ResponseField name="program_id" type="string (uuid)">
           Program the referral belongs to.
         </ResponseField>
         <ResponseField name="promoter_id" type="string (uuid)">
-          Promoter who generated this referral.
+          Promoter who referred the contact.
         </ResponseField>
-        <ResponseField name="referral_key" type="string">
-          The referral key value (email address or phone number) used to identify this referral.
+        <ResponseField name="promoter_name" type="string">
+          Name of that promoter.
         </ResponseField>
-        <ResponseField name="signup_count" type="number">
-          Number of signups attributed to this referral key.
+        <ResponseField name="contact_info" type="string">
+          Contact email or phone, per the program's `referral_key_type`.
         </ResponseField>
-        <ResponseField name="purchase_count" type="number">
-          Number of purchases attributed to this referral key.
+        <ResponseField name="status" type="string">
+          `lead` or `active`.
+        </ResponseField>
+        <ResponseField name="total_revenue" type="number">
+          Revenue from this contact.
         </ResponseField>
         <ResponseField name="total_commission" type="number">
-          Total commission value earned from this referral.
-        </ResponseField>
-        <ResponseField name="created_at" type="string (ISO 8601)">
-          Timestamp when the referral was first recorded.
+          Commission earned from this contact.
         </ResponseField>
         <ResponseField name="updated_at" type="string (ISO 8601)">
-          Timestamp when the referral was last updated.
+          When the referral was last updated.
         </ResponseField>
       </Expandable>
     </ResponseField>
     <ResponseField name="count" type="number">
-      Total number of matching referrals (before pagination).
+      Total number of matching referrals. Omitted when it is `0`.
+    </ResponseField>
+    <ResponseField name="skip" type="number">
+      Offset used.
+    </ResponseField>
+    <ResponseField name="take" type="number">
+      Page size used.
     </ResponseField>
   </Expandable>
 </ResponseField>
@@ -110,7 +120,7 @@ curl -X GET "https://your-cliq-instance.com/api/programs/$PROGRAM_ID/referrals?s
 
 ```bash
 # Search referrals by keyword
-curl -X GET "https://your-cliq-instance.com/api/programs/$PROGRAM_ID/referrals?query=alice&skip=0&take=10" \
+curl -X GET "https://your-cliq-instance.com/api/programs/$PROGRAM_ID/referrals?query=alice&sort_by=updatedAt&skip=0&take=10" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
@@ -125,7 +135,7 @@ curl -X GET "https://your-cliq-instance.com/api/programs/$PROGRAM_ID/referrals?s
 | Code | Meaning |
 |---|---|
 | `200 OK` | Referrals returned successfully. |
-| `400 Bad Request` | Invalid value supplied for `sort_by` or `sort_order`. |
-| `401 Unauthorized` | Missing or invalid Bearer Token. |
-| `403 Forbidden` | Authenticated user lacks read permission for this program. |
+| `401 Unauthorized` | Missing or invalid credentials. |
+| `403 Forbidden` | The caller does not belong to this program. |
 | `404 Not Found` | No program found with the given `program_id`. |
+| `500 Internal Server Error` | `sort_by` is missing or invalid. |

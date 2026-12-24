@@ -4,7 +4,7 @@ sidebarTitle: "Authentication"
 description: "Cliq supports two auth methods: Bearer JWT tokens for interactive users and members, and API key pairs for server-to-server conversion tracking."
 ---
 
-Cliq protects every API route with authentication. There are two supported methods: **Bearer Token (JWT)** for human-operated flows such as managing programs and promoters, and **API Key** authentication for server-to-server calls such as recording signups and purchases. Most endpoints accept either method; the conversion endpoints (`POST /api/signups`, `POST /api/purchases`) require API key authentication because they are called from your backend, not from a logged-in user session.
+Cliq requires authentication on its API routes, except for signup, login, the member existence check, and reading a single program. There are two supported methods: **Bearer Token (JWT)** for human-operated flows such as managing programs and promoters, and **API Key** authentication for server-to-server calls such as recording signups and purchases. What a request can do depends on the role or the key's scope. Call the conversion endpoints (`POST /api/signups`, `POST /api/purchases`) with a program API key from your backend.
 
 <Tabs>
   <Tab title="Bearer Token (JWT)">
@@ -27,8 +27,9 @@ Cliq protects every API route with authentication. There are two supported metho
 
     ```json
     {
+      "code": 201,
       "message": "Successfully logged in user.",
-      "result": {
+      "data": {
         "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
       }
     }
@@ -76,7 +77,9 @@ Cliq protects every API route with authentication. There are two supported metho
 
     ### How to generate an API key
 
-    Call `POST /api/programs/:program_id/api-keys` with a valid Bearer token. This creates a new key-secret pair scoped to the specified program.
+    Call `POST /api/programs/:program_id/api-keys` with a program admin's Bearer token, or use **Settings** in the admin portal. This creates a key-secret pair scoped to the program. Each program has one program key at a time: generating a new one replaces the old one.
+
+    A promoter can also have its own key (`POST /api/programs/:program_id/promoters/:promoter_id/api-keys`), limited to that promoter's data. Promoter keys cannot record signups or purchases.
 
     ```bash
     curl -s -X POST https://your-cliq-instance/api/programs/PROGRAM_ID/api-keys \
@@ -85,22 +88,24 @@ Cliq protects every API route with authentication. There are two supported metho
 
     ```json
     {
-      "result": {
+      "code": 201,
+      "message": "Successfully generated api key and secret for program PROGRAM_ID",
+      "data": {
         "api_key_id": "a1b2c3d4-...",
-        "api_key": "YOUR_API_KEY",
-        "api_secret": "YOUR_API_SECRET",
-        "program_id": "PROGRAM_ID"
+        "key": "YOUR_API_KEY",
+        "secret": "YOUR_API_SECRET",
+        "status": "active"
       }
     }
     ```
 
     <Warning>
-      The `api_secret` is returned **only once** at generation time. Copy it immediately and store it in a secret manager (e.g. AWS Secrets Manager, HashiCorp Vault, or an encrypted `.env` file). If you lose the secret, you must generate a new key pair — there is no way to retrieve the secret later.
+      The `secret` is returned **only once** at generation time. Copy it immediately and store it in a secret manager (e.g. AWS Secrets Manager, HashiCorp Vault, or an encrypted `.env` file). If you lose the secret, you must generate a new key pair — there is no way to retrieve the secret later.
     </Warning>
 
     ### How to use API key credentials
 
-    Pass both the key and the secret as custom request headers on every API key-authenticated request:
+    Pass the `key` as `x-api-key` and the `secret` as `x-api-secret` on every API key-authenticated request:
 
     ```bash
     curl -s -X POST https://your-cliq-instance/api/signups \
@@ -122,7 +127,7 @@ Cliq protects every API route with authentication. There are two supported metho
     x-api-secret: YOUR_API_SECRET
     ```
 
-    Cliq's `AuthGuard` checks for the presence of both `x-api-key` and `x-api-secret` headers first. If both are present, it delegates to the `ApiKeyGuard` which validates the pair and injects the resolved `program_id` and `promoter_id` (if applicable) into the request context.
+    If both headers are present, Cliq validates the pair instead of looking for a Bearer token. An invalid pair returns `401 Unauthorized`.
 
     ### When to use API keys
 
@@ -132,7 +137,7 @@ Cliq protects every API route with authentication. There are two supported metho
     - **Recording purchases** — `POST /api/purchases`
     - Any backend integration where no human user is present in the request flow
 
-    Never expose your `api_secret` in client-side code (browser JavaScript, mobile apps). Keep all API key calls server-side.
+    Never expose your API secret in client-side code (browser JavaScript, mobile apps). Keep all API key calls server-side.
   </Tab>
 </Tabs>
 
@@ -145,8 +150,9 @@ Cliq protects every API route with authentication. There are two supported metho
 | Backend recording a signup conversion | API Key |
 | Backend recording a purchase conversion | API Key |
 | CI/CD or script managing program settings | Bearer Token |
-| Third-party webhook reading commissions | Bearer Token or API Key |
+| Backend reading a program's commissions | API Key or Bearer Token |
+| Creating programs or functions | Bearer Token |
 
 <Tip>
-  A single Cliq program can have multiple API key pairs — generate one per integration or environment (staging, production) so you can rotate or revoke them independently without affecting other consumers.
+  Because a program has one program key at a time, update every integration when you rotate it.
 </Tip>

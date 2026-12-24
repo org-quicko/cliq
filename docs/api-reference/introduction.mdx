@@ -4,7 +4,7 @@ sidebarTitle: "Overview"
 description: "Base URLs, Bearer Token and API Key authentication, skip/take pagination, and the unified JSON response envelope for the Cliq REST API."
 ---
 
-The Cliq REST API gives you programmatic access to every resource in your affiliate and referral management platform — programs, promoters, commissions, purchases, and more. All endpoints follow REST conventions, are mounted under the `/api` global prefix, and return a consistent JSON envelope of `{ message, result }`.
+The Cliq REST API gives you programmatic access to every resource in your affiliate and referral management platform — programs, promoters, commissions, purchases, and more. All endpoints follow REST conventions, are mounted under the `/api` global prefix, and return a consistent JSON envelope of `{ code, message, data }`.
 
 ## Base URL
 
@@ -38,7 +38,7 @@ Authorization: Bearer <token>
 
 ### API Key
 
-For server-to-server integrations use a long-lived API key pair. Both headers must be present on every request.
+For server-to-server integrations use a long-lived API key pair. Both headers must be present on every request. A key belongs to a program or to one promoter in a program, and only some endpoints accept it. Each endpoint page lists the callers it allows.
 
 ```http
 x-api-key: <your-api-key>
@@ -47,24 +47,36 @@ x-api-secret: <your-api-secret>
 
 **How to obtain API keys**
 
-Generate a key pair by calling `POST /api/programs/:program_id/api-keys`. Store both values securely — the secret is shown only once.
+Generate a program key pair by calling `POST /api/programs/:program_id/api-keys`, or a promoter key pair with `POST /api/programs/:program_id/promoters/:promoter_id/api-keys`. Generating a new key replaces the previous one. Store both values securely — the secret is shown only once.
 
 ## Response Envelope
 
-Every response body follows the same structure:
+Successful responses have this structure:
 
 ```json
 {
+  "code": 200,
   "message": "Human-readable status string.",
-  "result": { }
+  "data": { }
 }
 ```
 
-`result` may be a single object, a paginated list `{ items, count }`, a primitive, or `null` depending on the endpoint.
+`code` is the HTTP status. `data` can be an object, an array, a paginated list `{ items, count, skip, take }`, or a workbook (a table format used by some list and analytics endpoints). It is absent when the endpoint returns only a message.
+
+Error responses have no `data`:
+
+```json
+{
+  "code": 400,
+  "message": "Validation errors: property foo should not exist."
+}
+```
+
+The API rejects request bodies that contain unknown fields with `400`. Unexpected server errors use the shape `{ "statusCode": 500, "message": "Internal server error" }`.
 
 ## Pagination
 
-List endpoints accept two query parameters:
+Most list endpoints accept two query parameters. Paginated lists omit `count` when the total is `0`.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|

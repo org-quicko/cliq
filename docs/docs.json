@@ -3,14 +3,14 @@
   "name": "Cliq",
   "theme": "luma",
   "colors": {
-    "primary": "#ea2845",
-    "light": "#8e8e8e",
-    "dark": "#d7d7d7"
+    "primary": "#4D5C92",
+    "light": "#B6C4FF",
+    "dark": "#4D5C92"
   },
-  "favicon": "https://media.brand.dev/8e218e42-f3c8-4270-a624-4806b1a44ad5.png",
+  "favicon": "/favicon.svg",
   "logo": {
-    "light": "https://media.brand.dev/b86de107-2fba-489e-a757-90594797cbb8.png",
-    "dark": "https://media.brand.dev/b86de107-2fba-489e-a757-90594797cbb8.png"
+    "light": "/logo/light.svg",
+    "dark": "/logo/dark.svg"
   },
   "navbar": {
     "primary": {
@@ -69,6 +69,7 @@
             "pages": [
               "api-reference/programs/create-program",
               "api-reference/programs/get-programs",
+              "api-reference/programs/program-summary",
               "api-reference/programs/get-program",
               "api-reference/programs/update-program",
               "api-reference/programs/delete-program",
@@ -84,6 +85,7 @@
             "group": "Promoters",
             "pages": [
               "api-reference/promoters/create-promoter",
+              "api-reference/promoters/register-promoter",
               "api-reference/promoters/get-promoters",
               "api-reference/promoters/get-promoter",
               "api-reference/promoters/update-promoter",
@@ -107,13 +109,16 @@
               "api-reference/users/delete-user",
               "api-reference/users/invite-user",
               "api-reference/users/get-all-users",
+              "api-reference/users/search-users",
               "api-reference/users/update-role",
               "api-reference/users/remove-user",
+              "api-reference/users/leave-program",
               "api-reference/members/get-member",
               "api-reference/members/update-member",
               "api-reference/members/delete-member",
               "api-reference/members/member-signup",
               "api-reference/members/member-login",
+              "api-reference/members/member-exists",
               "api-reference/members/member-promoter",
               "api-reference/members/invite-member",
               "api-reference/members/all-members",
@@ -155,7 +160,12 @@
               "api-reference/webhooks/get-webhooks",
               "api-reference/webhooks/get-webhook",
               "api-reference/webhooks/update-webhook",
-              "api-reference/webhooks/delete-webhook"
+              "api-reference/webhooks/delete-webhook",
+              "api-reference/webhooks/create-promoter-webhook",
+              "api-reference/webhooks/get-promoter-webhooks",
+              "api-reference/webhooks/get-promoter-webhook",
+              "api-reference/webhooks/update-promoter-webhook",
+              "api-reference/webhooks/delete-promoter-webhook"
             ]
           },
           {

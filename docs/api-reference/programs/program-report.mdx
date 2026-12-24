@@ -1,17 +1,17 @@
 ---
 title: "Download Program Commissions Report — Cliq API"
 sidebarTitle: "Report"
-description: "GET /api/programs/:program_id/report — Download a CSV commissions report for a date range. Requires Bearer Token and x-accept-type: application/json;format=sheet-json."
+description: "GET /api/programs/:program_id/report — Download a per-promoter CSV performance report for a date range. Requires a Bearer Token or program API key and x-accept-type: application/json;format=sheet-json."
 ---
 
-Download a CSV commissions report for an affiliate program. The file is streamed directly in the response and contains all commission records within the optional date range. This endpoint is designed for data exports and spreadsheet integrations.
+Download a CSV performance report for an affiliate program. The file is streamed directly in the response and has one row per promoter with activity in the date range. This endpoint is designed for data exports and spreadsheet integrations.
 
 <Warning>
   You **must** include the request header `x-accept-type: application/json;format=sheet-json`. The server will return `400 Bad Request` if this header is absent or set to any other value.
 </Warning>
 
 <Note>
-  The response is a **file download**, not a JSON body. The `Content-Type` is `text/csv; charset=utf-8` and the `Content-Disposition` header carries a dynamically generated filename (e.g. `Commission_2024-06-01T12:00:00.csv`). Use `--output` in curl or handle the binary stream in your HTTP client.
+  The response is a **file download**, not a JSON body. The `Content-Type` is `text/csv; charset=utf-8` and the `Content-Disposition` header carries a the fixed filename `Commission Report.csv`. Use `--output` in curl or handle the binary stream in your HTTP client.
 </Note>
 
 ## Method and Path
@@ -23,7 +23,7 @@ GET /api/programs/:program_id/report
 ## Authentication
 
 <Note>
-  A valid **Bearer Token** is required. Include it as `Authorization: Bearer <token>`.
+  One of: a **Bearer Token** of a user with any role in the program (or a platform super admin), or a program **API key** (`x-api-key` and `x-api-secret` headers).
 </Note>
 
 ## Request
@@ -43,12 +43,16 @@ GET /api/programs/:program_id/report
 ### Query Parameters
 
 <ParamField query="start_date" type="string (ISO 8601 date)">
-  Start of the date range to include in the report (e.g. `2024-01-01`). When omitted, the report starts from the earliest available commission record.
+  Start of the date range (e.g. `2024-01-01`).
 </ParamField>
 
 <ParamField query="end_date" type="string (ISO 8601 date)">
-  End of the date range (e.g. `2024-06-30`). When omitted, the report includes records up to the current date.
+  End of the date range (e.g. `2024-06-30`).
 </ParamField>
+
+<Note>
+  Send both dates or neither. If either one is missing, the report covers the last month and the other is ignored.
+</Note>
 
 ## Response
 
@@ -57,11 +61,11 @@ A successful request returns HTTP `200 OK` with the following response headers:
 | Header | Value |
 |---|---|
 | `Content-Type` | `text/csv; charset=utf-8` |
-| `Content-Disposition` | `attachment; filename="Commission_<timestamp>.csv"` |
+| `Content-Disposition` | `attachment; filename="Commission Report.csv"` |
 | `X-Content-Type-Options` | `nosniff` |
 | `Cache-Control` | `no-store` |
 
-The response body is a UTF-8 encoded CSV stream. The first row contains column headers; subsequent rows contain one commission record each.
+The response body is a UTF-8 encoded CSV stream. The first row contains column headers; each following row is one promoter. Columns: `promoter_id`, `promoter_name`, `total_revenue`, `total_commission`, `total_signups`, `total_purchases`.
 
 ## Examples
 
@@ -74,11 +78,11 @@ curl -X GET "https://your-cliq-instance.com/api/programs/$PROGRAM_ID/report?star
 ```
 
 ```bash
-# Download full report (no date filter)
+# Download the last month (no date filter)
 curl -X GET "https://your-cliq-instance.com/api/programs/$PROGRAM_ID/report" \
   -H "Authorization: Bearer $TOKEN" \
   -H "x-accept-type: application/json;format=sheet-json" \
-  --output "commissions_full.csv"
+  --output "commissions_last_month.csv"
 ```
 
 <Tip>
@@ -90,8 +94,8 @@ curl -X GET "https://your-cliq-instance.com/api/programs/$PROGRAM_ID/report" \
 | Code | Meaning |
 |---|---|
 | `200 OK` | CSV report stream returned successfully. |
-| `400 Bad Request` | `x-accept-type` header is missing or has an incorrect value. |
-| `401 Unauthorized` | Missing or invalid Bearer Token. |
-| `403 Forbidden` | Authenticated user lacks read permission for this program. |
+| `400 Bad Request` | `x-accept-type` is missing or incorrect, a date is invalid, or `start_date` is after `end_date`. |
+| `401 Unauthorized` | Missing or invalid credentials. |
+| `403 Forbidden` | The caller cannot read this program. |
 | `404 Not Found` | No program found with the given `program_id`. |
 | `500 Internal Server Error` | Error occurred while generating the CSV stream. |

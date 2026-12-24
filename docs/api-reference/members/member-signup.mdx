@@ -27,10 +27,10 @@ POST /api/programs/:program_id/members/signup
 ## Request Body
 
 <ParamField body="email" type="string" required>
-  The email address for the new member account. Must be unique within the program.
+  The email address for the new member account. Must be unique within the program. Stored in lowercase.
 </ParamField>
 
-<ParamField body="password" type="string">
+<ParamField body="password" type="string" required>
   The password for the new member account.
 </ParamField>
 
@@ -42,33 +42,26 @@ POST /api/programs/:program_id/members/signup
   The member's last name.
 </ParamField>
 
+<Note>
+  Any other property in the body, including `role`, is rejected with `400`. Signing up does not add the member to a promoter team.
+</Note>
+
 ## Response
+
+<ResponseField name="code" type="number">
+  The HTTP status code of the response. Example: `201`
+</ResponseField>
 
 <ResponseField name="message" type="string">
   A human-readable confirmation message. Example: `"Successfully signed up member."`
 </ResponseField>
 
-<ResponseField name="result" type="object">
-  The newly created member object.
+<ResponseField name="data" type="object">
+  The new member is logged in immediately.
 
-  <Expandable title="result fields">
-    <ResponseField name="member_id" type="string (UUID)">
-      The unique identifier of the created member.
-    </ResponseField>
-    <ResponseField name="email" type="string">
-      The member's email address.
-    </ResponseField>
-    <ResponseField name="first_name" type="string">
-      The member's first name.
-    </ResponseField>
-    <ResponseField name="last_name" type="string">
-      The member's last name.
-    </ResponseField>
-    <ResponseField name="created_at" type="string (ISO 8601)">
-      Timestamp when the member was created.
-    </ResponseField>
-    <ResponseField name="updated_at" type="string (ISO 8601)">
-      Timestamp when the member was last updated.
+  <Expandable title="data fields">
+    <ResponseField name="access_token" type="string">
+      A signed JWT for the new member. Pass it in the `Authorization: Bearer <token>` header.
     </ResponseField>
   </Expandable>
 </ResponseField>
@@ -90,23 +83,18 @@ curl -X POST https://your-cliq-instance.com/api/programs/prog-1234-abcd-5678-efg
 
 ```json
 {
+  "code": 201,
   "message": "Successfully signed up member.",
-  "result": {
-    "member_id": "mem-9abc-def0-1234-5678",
-    "email": "alice.johnson@example.com",
-    "first_name": "Alice",
-    "last_name": "Johnson",
-    "created_at": "2024-02-01T12:00:00.000Z",
-    "updated_at": "2024-02-01T12:00:00.000Z"
+  "data": {
+    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
   }
 }
 ```
 
 ## Status Codes
 
-| Status Code | Description                                                    |
-|-------------|----------------------------------------------------------------|
-| `201`       | Created — the member account was successfully created.         |
-| `400`       | Bad Request — missing or invalid fields in the body.           |
-| `404`       | Not Found — the specified `program_id` does not exist.         |
-| `409`       | Conflict — a member with that email already exists in the program. |
+| Status Code | Description |
+|-------------|-------------|
+| `201` | Created — the member account was created. |
+| `400` | Bad Request — invalid or unknown field, missing `email`, `first_name` or `last_name`, or the email is already active in a promoter of this program. |
+| `500` | Internal Server Error — `password` is missing, the `program_id` does not exist, or the email already has an account in the program that is not active in any promoter. |

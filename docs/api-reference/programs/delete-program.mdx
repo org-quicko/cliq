@@ -1,14 +1,18 @@
 ---
 title: "Delete an Affiliate Program — Cliq API"
 sidebarTitle: "Delete Program"
-description: "DELETE /api/programs/:program_id — Permanently delete an affiliate program and all its associated data. Requires Bearer Token with program admin role."
+description: "DELETE /api/programs/:program_id — Permanently delete an affiliate program and its configuration. Requires a platform super admin Bearer Token."
 ---
 
-Permanently deletes an affiliate program. This action cascades to all associated data including promoters, commissions, purchases, and signups. The authenticated user must hold the `admin` role for the program.
+Permanently deletes an affiliate program. Its links, circles, functions, members, API keys, webhooks, user memberships and promoter enrolments are deleted with it. Promoter records themselves are not deleted. Only a platform **super admin** can delete a program. A program `admin` cannot.
 
 <Warning>
-  This action is **irreversible**. All program data — including commissions, purchases, promoter relationships, and analytics — will be permanently deleted.
+  This action is **irreversible**. The program and its configuration cannot be recovered.
 </Warning>
+
+<Note>
+  A program that already has contacts (from signups or purchases) cannot be deleted: the request fails with `500`.
+</Note>
 
 ## Method and Path
 
@@ -19,7 +23,7 @@ DELETE /api/programs/:program_id
 ## Authentication
 
 <Note>
-  A valid **Bearer Token** is required, and the authenticated user must have the **admin** role in the target program.
+  A valid **Bearer Token** of a user whose platform role is `super_admin` is required. Program roles and API keys do not grant this permission.
 </Note>
 
 ## Request
@@ -33,6 +37,10 @@ DELETE /api/programs/:program_id
 ## Response
 
 A successful request returns HTTP `200 OK`.
+
+<ResponseField name="code" type="number">
+  HTTP status code of the response (`200`).
+</ResponseField>
 
 <ResponseField name="message" type="string">
   `"Successfully deleted program."`
@@ -51,5 +59,6 @@ curl -X DELETE https://your-cliq-instance.com/api/programs/$PROGRAM_ID \
 |---|---|
 | `200 OK` | Program deleted successfully. |
 | `401 Unauthorized` | Missing or invalid Bearer Token. |
-| `403 Forbidden` | Authenticated user does not have admin role for this program. |
+| `403 Forbidden` | Authenticated user is not a platform super admin. |
 | `404 Not Found` | No program found with the given `program_id`. |
+| `500 Internal Server Error` | The program still has contacts. |

@@ -1,0 +1,101 @@
+---
+title: "Search Users — Find Cliq Users by Email"
+sidebarTitle: "Search Users"
+description: "Search Cliq admin users by a partial email address, with skip/take pagination. Requires authentication."
+---
+
+The Search Users endpoint returns a paginated list of users whose email address contains the search text. The match is case-insensitive.
+
+## Endpoint
+
+```bash
+GET /api/users/search
+```
+
+## Authentication
+
+<Warning>
+  This endpoint requires authentication. Send a Bearer token or an API key.
+</Warning>
+
+## Query Parameters
+
+<ParamField query="email" type="string" required>
+  Text to look for in the email address. Always send it.
+</ParamField>
+
+<ParamField query="skip" type="number" default="0">
+  The number of records to skip for pagination.
+</ParamField>
+
+<ParamField query="take" type="number" default="10">
+  The maximum number of records to return per page.
+</ParamField>
+
+## Response
+
+<ResponseField name="code" type="number">
+  The HTTP status code of the response. Example: `200`
+</ResponseField>
+
+<ResponseField name="message" type="string">
+  A human-readable confirmation message. Example: `"Successfully fetched users."`
+</ResponseField>
+
+<ResponseField name="data" type="object">
+  Paginated list of users.
+
+  <Expandable title="data fields">
+    <ResponseField name="items" type="array">
+      Array of user objects with `user_id`, `email`, `first_name`, `last_name`, `role` (platform role), `created_at`, and `updated_at`.
+    </ResponseField>
+    <ResponseField name="count" type="number">
+      Total number of matching users. Omitted when there are no matches.
+    </ResponseField>
+    <ResponseField name="skip" type="number">
+      The pagination offset.
+    </ResponseField>
+    <ResponseField name="take" type="number">
+      The page size limit.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Example Request
+
+```bash
+curl -X GET "https://your-cliq-instance.com/api/users/search?email=jane&skip=0&take=10" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+## Example Response
+
+```json
+{
+  "code": 200,
+  "message": "Successfully fetched users.",
+  "data": {
+    "items": [
+      {
+        "user_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "email": "jane.doe@example.com",
+        "first_name": "Jane",
+        "last_name": "Doe",
+        "role": "super_admin",
+        "created_at": "2024-01-15T10:30:00.000Z",
+        "updated_at": "2024-01-15T10:30:00.000Z"
+      }
+    ],
+    "count": 1,
+    "skip": 0,
+    "take": 10
+  }
+}
+```
+
+## Status Codes
+
+| Status Code | Description |
+|-------------|-------------|
+| `200` | OK — search completed. |
+| `401` | Unauthorized — missing or invalid credentials. |

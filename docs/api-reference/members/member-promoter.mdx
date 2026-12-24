@@ -15,7 +15,7 @@ GET /api/programs/:program_id/members/:member_id/promoter
 ## Authentication
 
 <Warning>
-  This endpoint requires authentication. Include a valid Bearer token in the `Authorization` header.
+  This endpoint requires authentication. Send a Bearer token or an API key.
 </Warning>
 
 ## Path Parameters
@@ -30,22 +30,32 @@ GET /api/programs/:program_id/members/:member_id/promoter
 
 ## Response
 
+<ResponseField name="code" type="number">
+  The HTTP status code of the response. Example: `200`
+</ResponseField>
+
 <ResponseField name="message" type="string">
   A human-readable confirmation message. Example: `"Successfully fetched promoter of Member mem-9abc-def0-1234-5678."`
 </ResponseField>
 
-<ResponseField name="result" type="object">
+<ResponseField name="data" type="object">
   The promoter object associated with the member.
 
-  <Expandable title="result fields">
+  <Expandable title="data fields">
     <ResponseField name="promoter_id" type="string (UUID)">
       The unique identifier of the promoter.
     </ResponseField>
     <ResponseField name="name" type="string">
       The display name of the promoter organization.
     </ResponseField>
+    <ResponseField name="logo_url" type="string">
+      URL of the promoter's logo, or `null`.
+    </ResponseField>
+    <ResponseField name="accepted_terms_and_conditions" type="boolean">
+      Whether the promoter accepted the terms and conditions of this program.
+    </ResponseField>
     <ResponseField name="status" type="string">
-      The promoter's current status. One of: `active`, `inactive`.
+      The promoter's current status. An archived promoter is not returned, so this is `active`.
     </ResponseField>
     <ResponseField name="created_at" type="string (ISO 8601)">
       Timestamp when the promoter was created.
@@ -67,11 +77,14 @@ curl -X GET https://your-cliq-instance.com/api/programs/prog-1234-abcd-5678-efgh
 
 ```json
 {
+  "code": 200,
   "message": "Successfully fetched promoter of Member mem-9abc-def0-1234-5678.",
-  "result": {
+  "data": {
     "promoter_id": "prom-aaaa-bbbb-cccc-dddd",
     "name": "Acme Affiliates",
+    "logo_url": null,
     "status": "active",
+    "accepted_terms_and_conditions": true,
     "created_at": "2024-01-20T09:00:00.000Z",
     "updated_at": "2024-01-20T09:00:00.000Z"
   }
@@ -80,9 +93,8 @@ curl -X GET https://your-cliq-instance.com/api/programs/prog-1234-abcd-5678-efgh
 
 ## Status Codes
 
-| Status Code | Description                                                       |
-|-------------|-------------------------------------------------------------------|
-| `200`       | OK — promoter data returned successfully.                         |
-| `401`       | Unauthorized — missing or invalid Bearer token.                   |
-| `403`       | Forbidden — caller does not have permission to access this data.  |
-| `404`       | Not Found — the member does not belong to any promoter in this program. |
+| Status Code | Description |
+|-------------|-------------|
+| `200` | OK — promoter data returned successfully. |
+| `401` | Unauthorized — missing or invalid credentials. |
+| `404` | Not Found — the member belongs to no promoter, or the promoter is archived. |

@@ -1,7 +1,7 @@
 ---
 title: "Get a Single Promoter by ID — Cliq API Reference"
 sidebarTitle: "Get Promoter"
-description: "GET /api/programs/:program_id/promoters/:promoter_id — Fetch full details of a specific promoter within a program. Requires a Bearer Token."
+description: "GET /api/programs/:program_id/promoters/:promoter_id — Fetch full details of a specific promoter within a program. Requires a Bearer Token or API key."
 ---
 
 Use this endpoint to retrieve the complete details of a single promoter identified by their UUID within a given program. This is typically called when loading a promoter's profile page or verifying promoter attributes before performing an action.
@@ -15,7 +15,7 @@ GET /api/programs/:program_id/promoters/:promoter_id
 ## Authentication
 
 <Note>
-  A valid **Bearer Token** is required. Include it as `Authorization: Bearer <token>`.
+  One of: a **Bearer Token** of a member of this promoter, a **Bearer Token** of a platform super admin or of a user with the `admin` role in the program; a program **API key**; or this promoter's API key (`x-api-key` and `x-api-secret` headers). Program `editor` and `viewer` users receive `403 Forbidden`.
 </Note>
 
 ## Request
@@ -34,12 +34,16 @@ GET /api/programs/:program_id/promoters/:promoter_id
 
 A successful request returns HTTP `200 OK`.
 
+<ResponseField name="code" type="number">
+  HTTP status code of the response (`200`).
+</ResponseField>
+
 <ResponseField name="message" type="string">
   `"Successfully fetched promoter."`
 </ResponseField>
 
-<ResponseField name="result" type="object">
-  <Expandable title="result">
+<ResponseField name="data" type="object">
+  <Expandable title="data">
     <ResponseField name="promoter_id" type="string (uuid)">
       Unique identifier for the promoter.
     </ResponseField>
@@ -50,19 +54,16 @@ A successful request returns HTTP `200 OK`.
       URL of the promoter's logo, if set.
     </ResponseField>
     <ResponseField name="status" type="string">
-      Current status of the promoter: `active` | `archived`.
+      `active` or `archived`.
     </ResponseField>
     <ResponseField name="accepted_terms_and_conditions" type="boolean">
       Whether the promoter has accepted the program's terms and conditions.
     </ResponseField>
-    <ResponseField name="admin_member_email" type="string">
-      Email address of the promoter's admin member, if available.
-    </ResponseField>
     <ResponseField name="created_at" type="string (ISO 8601)">
-      Timestamp when the promoter was created.
+      When the promoter was created.
     </ResponseField>
     <ResponseField name="updated_at" type="string (ISO 8601)">
-      Timestamp when the promoter was last updated.
+      When the promoter was last updated.
     </ResponseField>
   </Expandable>
 </ResponseField>
@@ -79,7 +80,6 @@ curl -X GET https://your-cliq-instance.com/api/programs/a1b2c3d4-0000-0000-0000-
 | Code | Meaning |
 |---|---|
 | `200 OK` | Promoter fetched successfully. |
-| `400 Bad Request` | Invalid UUID format for `program_id` or `promoter_id`. |
-| `401 Unauthorized` | Missing or invalid Bearer Token. |
-| `403 Forbidden` | Authenticated member lacks read access to this promoter. |
-| `404 Not Found` | No promoter found for the provided IDs. |
+| `401 Unauthorized` | Missing or invalid credentials. |
+| `403 Forbidden` | The caller cannot read this promoter. |
+| `404 Not Found` | No such promoter or program, or the promoter is not part of the program. |

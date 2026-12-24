@@ -1,13 +1,17 @@
 ---
 title: "Generate a Promoter API Key | Cliq API Reference"
 sidebarTitle: "Generate Promoter Key"
-description: "Generate an API key and secret scoped to a specific promoter. Lets the promoter's own application submit conversions directly to Cliq."
+description: "Generate an API key and secret scoped to a specific promoter, for programmatic access to that promoter's own data."
 ---
 
-Promoter API keys work the same way as program API keys but are scoped to a specific promoter within a program. They are useful when you want to give a promoter direct access to report conversions (for example, in a white-label or partner integration scenario). The resulting `api_key` and `api_secret` are used as the `x-api-key` and `x-api-secret` headers on conversion requests, just like program-level keys.
+Promoter API keys are scoped to a specific promoter within a program. They give a promoter's own application access to that promoter's data, such as its profile, links, referrals, analytics, commissions, signups, purchases, webhooks and API key. The resulting `key` and `secret` are used as the `x-api-key` and `x-api-secret` headers.
+
+<Note>
+  Promoter keys cannot report conversions. `POST /api/signups` and `POST /api/purchases` return `403` for them; use a [program key](/api-reference/api-keys/generate-program-key).
+</Note>
 
 <Warning>
-  The `api_secret` is shown **only once** at the time of generation. It is never returned again by any API endpoint. Store it securely immediately. If you lose the secret, you must delete the key and generate a new one.
+  The `secret` is shown **only once** at the time of generation. It is never returned again by any API endpoint. Store it securely immediately. If you lose the secret, generate a new key.
 </Warning>
 
 ## Endpoint
@@ -18,10 +22,13 @@ POST /api/programs/:program_id/promoters/:promoter_id/api-keys
 
 ## Authentication
 
-All requests require a Bearer token in the `Authorization` header.
+Use the Bearer token of an `admin` member of the promoter or of a program `admin` / `super_admin`, or the program API key or this promoter's own API key.
 
 ```bash
 Authorization: Bearer <your_token>
+# or
+x-api-key: <api_key>
+x-api-secret: <api_secret>
 ```
 
 ## Path Parameters
@@ -34,25 +41,48 @@ Authorization: Bearer <your_token>
   The UUID of the promoter to generate an API key for.
 </ParamField>
 
+<Warning>
+  Generating a key **replaces** any existing promoter key. The old credentials stop working immediately.
+</Warning>
+
 ## Request Body
 
 No request body is required.
 
 ## Response
 
+<ResponseField name="code" type="number">
+  The HTTP status code of the response. Example: `201`
+</ResponseField>
+
 <ResponseField name="message" type="string">
   Confirmation message — `"Successfully generated API key for Promoter {promoter_id} in Program {program_id}"`
 </ResponseField>
 
-<ResponseField name="result" type="object">
-  The generated key pair. **Save the `api_secret` immediately — it will not be shown again.**
+<ResponseField name="data" type="object">
+  The generated key pair. **Save the `secret` immediately — it will not be shown again.**
 
-  <Expandable title="result fields">
-    <ResponseField name="api_key" type="string">
-      The public API key identifier. Use as the `x-api-key` header value.
+  <Expandable title="data fields">
+    <ResponseField name="api_key_id" type="string">
+      UUID identifier of the API key record. Use this when calling the delete endpoint.
     </ResponseField>
-    <ResponseField name="api_secret" type="string">
-      The secret credential for this key pair. Use as the `x-api-secret` header value. **Shown only once.**
+    <ResponseField name="key" type="string">
+      The public key. Send it as the `x-api-key` header.
+    </ResponseField>
+    <ResponseField name="secret" type="string">
+      The secret. Send it as the `x-api-secret` header. **Shown only once.**
+    </ResponseField>
+    <ResponseField name="status" type="string">
+      Key status. New keys are `active`.
+    </ResponseField>
+    <ResponseField name="promoter_id" type="string | null">
+      UUID of the promoter this key is scoped to.
+    </ResponseField>
+    <ResponseField name="created_at" type="string">
+      ISO 8601 timestamp of when the key was generated.
+    </ResponseField>
+    <ResponseField name="updated_at" type="string">
+      ISO 8601 timestamp of the record's last update.
     </ResponseField>
   </Expandable>
 </ResponseField>
@@ -68,10 +98,16 @@ curl -X POST https://your-cliq-instance.com/api/programs/prog_abc123/promoters/p
 
 ```json
 {
+  "code": 201,
   "message": "Successfully generated API key for Promoter promo_xyz789 in Program prog_abc123",
-  "result": {
-    "api_key": "cliq_key_p1r2o3m4o5...",
-    "api_secret": "cliq_secret_q9w8e7r6t5..."
+  "data": {
+    "api_key_id": "7f3c2a10-9b4e-4d6a-8c21-5e0f1a2b3c4d",
+    "key": "3f9a1c7e5b2d48f0a6c4e8b1d7f20a95",
+    "secret": "9c1e4b7a2d5f8036e1a4c7b0d3f6a9c2e5b8d1f4a7c0e3b6d9f2a5c8e1b4d7f0",
+    "status": "active",
+    "promoter_id": "promo_xyz789",
+    "created_at": "2024-01-15T10:00:00.000Z",
+    "updated_at": "2024-01-15T10:00:00.000Z"
   }
 }
 ```
@@ -81,6 +117,6 @@ curl -X POST https://your-cliq-instance.com/api/programs/prog_abc123/promoters/p
 | Status | Description |
 |--------|-------------|
 | `201 Created` | API key generated successfully. |
-| `400 Bad Request` | Invalid program or promoter ID. |
-| `401 Unauthorized` | Missing or invalid Bearer token. |
-| `403 Forbidden` | Token does not have permission to generate API keys for this promoter. |
+| `401 Unauthorized` | Missing or invalid Bearer token or API key. |
+| `403 Forbidden` | The caller does not have permission to generate this key. |
+| `500 Internal Server Error` | The promoter does not exist. |

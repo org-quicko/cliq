@@ -4,7 +4,7 @@ sidebarTitle: "Overview"
 description: "Cliq emits CloudEvents webhook payloads when key referral actions occur. Receive real-time signup, purchase, commission, and contact events in your system."
 ---
 
-Cliq publishes real-time events whenever a key action occurs within a referral program — a contact signs up, completes a purchase, earns a promoter a commission, or is created for the first time. Each event is delivered as a CloudEvents-compliant JSON payload POSTed to every webhook URL you have registered for that event type.
+Cliq publishes real-time events whenever a key action occurs within a referral program — a contact signs up, completes a purchase, or earns a promoter a commission. Each event is delivered as a CloudEvents-compliant JSON payload POSTed to every webhook URL you have registered for that event type.
 
 ## What Is a Cliq Event?
 
@@ -26,11 +26,11 @@ Cliq emits the following event types:
 | `in.org.quicko.cliq.signup.created` | A contact signed up via a referral link |
 | `in.org.quicko.cliq.purchase.created` | A contact completed a purchase via a referral link |
 | `in.org.quicko.cliq.commission.created` | A commission was generated for a promoter |
-| `in.org.quicko.cliq.contact.created` | A new contact was created (program webhooks only) |
+| `in.org.quicko.cliq.contact.created` | A signup created a new contact (program webhooks only) |
 
 ## Delivery
 
-When an event occurs, Cliq POSTs the JSON payload to every webhook URL registered for the matching event type. If your endpoint does not return a `2xx` HTTP status, Cliq retries the delivery up to **3 times** using exponential backoff.
+When an event occurs, Cliq POSTs the JSON payload to the webhook URLs subscribed to that event. Cliq waits up to 5 seconds for a response. If the request fails, times out, or returns a non-`2xx` status, Cliq tries again. It makes up to **3 attempts** in total, with exponential backoff starting at 2 seconds.
 
 ## Webhook Registration
 
@@ -39,7 +39,13 @@ Webhooks are registered at two scopes:
 - **Program webhooks** — receive events across the entire program, for all promoters. Register via `POST /api/programs/:program_id/webhooks`. Program webhooks support all four event types, including `contact.created`.
 - **Promoter webhooks** — receive events scoped to a single promoter. Register via `POST /api/programs/:program_id/promoters/:promoter_id/webhooks`. Promoter webhooks support `signup.created`, `purchase.created`, and `commission.created`.
 
-Each webhook registration accepts a `url`, a `secret`, and an `events` array listing the event type strings you want to receive.
+Each webhook registration accepts a `url`, a `secret`, and an `events` array. In `events`, use the short event names, without the `in.org.quicko.cliq.` prefix:
+
+```json
+["signup.created", "purchase.created", "commission.created", "contact.created"]
+```
+
+The API also accepts the full type strings, but they never match, so nothing is delivered. Each event can belong to only one webhook per program, or per promoter for promoter webhooks.
 
 ## Security
 
@@ -47,20 +53,30 @@ Each webhook registration accepts a `url`, a `secret`, and an `events` array lis
 Always validate the `x-webhook-signature` header on every incoming request. Skipping this check allows anyone who knows your endpoint URL to send forged events to your system.
 </Note>
 
-Every event delivery includes an `x-webhook-signature` header. This value is an HMAC-SHA256 signature computed over the raw `data` payload, signed with the **webhook secret** you provided when registering the webhook.
+Every event delivery includes an `x-webhook-signature` header. This value is a hex-encoded HMAC-SHA256 of the `data` object, serialized as compact JSON, signed with the **webhook secret** you provided when registering the webhook. It does not cover the whole request body, so `id`, `time`, `type`, `program_id` and the other top-level fields are not signed.
 
 To validate a delivery on your server:
 
-1. Extract the raw request body (before any JSON parsing).
-2. Compute `HMAC-SHA256(secret, rawBody)`.
-3. Compare the result (hex-encoded) to the value in `x-webhook-signature`.
-4. Reject the request if they do not match.
+1. Parse the request body as JSON.
+2. Serialize the `data` field to JSON without extra whitespace, keeping the key order.
+3. Compute `HMAC-SHA256(secret, serializedData)` and hex-encode it.
+4. Reject the request if it does not match `x-webhook-signature`.
 
-```text
-// Example — conceptual validation in pseudocode
-expectedSignature = HMAC_SHA256(webhookSecret, rawRequestBody)
-if (request.headers["x-webhook-signature"] !== expectedSignature) {
-  return 401 Unauthorized
+```javascript
+const crypto = require('crypto');
+
+function isValid(rawBody, signature, secret) {
+  const { data } = JSON.parse(rawBody);
+  const expected = crypto
+    .createHmac('sha256', secret)
+    .update(JSON.stringify(data))
+    .digest('hex');
+
+  return (
+    typeof signature === 'string' &&
+    signature.length === expected.length &&
+    crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expected))
+  );
 }
 ```
 
@@ -93,6 +109,6 @@ if (request.headers["x-webhook-signature"] !== expectedSignature) {
     icon="address-card"
     href="/events/contact-created"
   >
-    Fired when a new contact is created. Program webhooks only.
+    Fired when a signup creates a new contact. Program webhooks only.
   </Card>
 </CardGroup>

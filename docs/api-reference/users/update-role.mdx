@@ -1,10 +1,10 @@
 ---
 title: "Update Role — Change a User's Role in a Program"
 sidebarTitle: "Update Role"
-description: "Update the role or status of a Cliq admin user within a specific program. Requires Bearer token with change_role permission on the program."
+description: "Update the role of a Cliq admin user within a specific program. Requires change_role permission on the program."
 ---
 
-The Update Role endpoint allows a program administrator to change the role or status of any user within a specific program. This is useful for promoting a viewer to an editor, or temporarily deactivating a user's access by setting their status to `inactive`. The caller must hold the `change_role` permission on the target program.
+The Update Role endpoint allows a program administrator to change the role of a user within a specific program. This is useful for promoting a viewer to an editor. To revoke access, use [Remove User](/api-reference/users/remove-user). The caller must hold the `change_role` permission on the target program.
 
 ## Endpoint
 
@@ -15,7 +15,7 @@ PATCH /api/programs/:program_id/users/:user_id
 ## Authentication
 
 <Warning>
-  This endpoint requires authentication. Include a valid Bearer token in the `Authorization` header.
+  This endpoint requires authentication. Use the Bearer token of an `admin` or `super_admin` of the program or a program API key (`x-api-key` and `x-api-secret` headers). Promoter API keys are refused.
 </Warning>
 
 ## Path Parameters
@@ -34,15 +34,15 @@ PATCH /api/programs/:program_id/users/:user_id
   The new role to assign to the user within this program. One of: `super_admin`, `admin`, `editor`, `viewer`, `regular`.
 </ParamField>
 
-<ParamField body="status" type="string">
-  The new status for the user's program membership. One of: `active`, `inactive`.
-</ParamField>
-
 <Note>
-  At least one of `role` or `status` must be provided.
+  Only `role` is applied. A `status` property passes validation but is ignored.
 </Note>
 
 ## Response
+
+<ResponseField name="code" type="number">
+  The HTTP status code of the response. Example: `200`
+</ResponseField>
 
 <ResponseField name="message" type="string">
   A human-readable confirmation message. Example: `"Successfully updated role of user."`
@@ -63,16 +63,17 @@ curl -X PATCH https://your-cliq-instance.com/api/programs/prog-1234-abcd-5678-ef
 
 ```json
 {
+  "code": 200,
   "message": "Successfully updated role of user."
 }
 ```
 
 ## Status Codes
 
-| Status Code | Description                                                            |
-|-------------|------------------------------------------------------------------------|
-| `204`       | No Content — role updated successfully.                                |
-| `400`       | Bad Request — invalid role or status value.                            |
-| `401`       | Unauthorized — missing or invalid Bearer token.                        |
-| `403`       | Forbidden — caller does not have `change_role` permission on this program. |
-| `404`       | Not Found — the specified `program_id` or `user_id` does not exist.    |
+| Status Code | Description |
+|-------------|-------------|
+| `200` | OK — role updated successfully. |
+| `400` | Bad Request — invalid role or unknown property, or called with a member token. |
+| `401` | Unauthorized — missing or invalid credentials. |
+| `403` | Forbidden — `"Forbidden resource"`. The caller lacks `change_role` permission on this program. |
+| `404` | Not Found — the user is not in this program. |

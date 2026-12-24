@@ -28,27 +28,26 @@ POST /api/users/login
   The user's account password.
 </ParamField>
 
+<Note>
+  The token expires after the duration set in the server's `JWT_EXPIRES_IN` environment variable.
+</Note>
+
 ## Response
+
+<ResponseField name="code" type="number">
+  The HTTP status code of the response. Example: `201`
+</ResponseField>
 
 <ResponseField name="message" type="string">
   A human-readable confirmation message. Example: `"Successfully logged in user."`
 </ResponseField>
 
-<ResponseField name="result" type="object">
-  Authentication result containing the access token and user details.
+<ResponseField name="data" type="object">
+  Authentication result containing the access token.
 
-  <Expandable title="result fields">
+  <Expandable title="data fields">
     <ResponseField name="access_token" type="string">
       A signed JWT token. Pass this in the `Authorization: Bearer <token>` header for authenticated requests.
-    </ResponseField>
-    <ResponseField name="user_id" type="string (UUID)">
-      The unique identifier of the authenticated user.
-    </ResponseField>
-    <ResponseField name="email" type="string">
-      The email address of the authenticated user.
-    </ResponseField>
-    <ResponseField name="role" type="string">
-      The user's system role. One of: `super_admin`, `admin`, `editor`, `viewer`, `regular`.
     </ResponseField>
   </Expandable>
 </ResponseField>
@@ -68,20 +67,19 @@ curl -X POST https://your-cliq-instance.com/api/users/login \
 
 ```json
 {
+  "code": 201,
   "message": "Successfully logged in user.",
-  "result": {
-    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwiaWF0IjoxNzA1MzEyMjAwLCJleHAiOjE3MDUzOTg2MDB9.signature",
-    "user_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-    "email": "jane.doe@example.com",
-    "role": "super_admin"
+  "data": {
+    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiYTFiMmMzZDQtZTVmNi03ODkwLWFiY2QtZWYxMjM0NTY3ODkwIiwiaWF0IjoxNzA1MzEyMjAwLCJleHAiOjE3MDUzOTg2MDB9.signature"
   }
 }
 ```
 
 ## Status Codes
 
-| Status Code | Description                                                |
-|-------------|------------------------------------------------------------|
-| `200`       | OK — login successful, access token returned.              |
-| `400`       | Bad Request — missing or malformed request body.           |
-| `401`       | Unauthorized — invalid email or password combination.      |
+| Status Code | Description |
+|-------------|-------------|
+| `201` | Created — login successful, access token returned. |
+| `400` | Bad Request — the body is not valid JSON. |
+| `401` | Unauthorized — `"User email isn't registered!"` or `"Invalid password! Please try again!"`. |
+| `500` | Internal Server Error — `email` or `password` is missing. |

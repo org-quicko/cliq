@@ -14,7 +14,7 @@ GET /api/programs/:program_id/functions/:function_id
 
 ## Authentication
 
-All requests require a Bearer token in the `Authorization` header.
+All requests require a program user Bearer token in the `Authorization` header. Any role in the program can read. API keys cannot manage or read functions.
 
 ```text
 Authorization: Bearer <your_token>
@@ -32,14 +32,18 @@ Authorization: Bearer <your_token>
 
 ## Response
 
+<ResponseField name="code" type="number">
+  HTTP status code of the response (`200`).
+</ResponseField>
+
 <ResponseField name="message" type="string">
   Confirmation message — `"Successfully fetched function."`
 </ResponseField>
 
-<ResponseField name="result" type="object">
+<ResponseField name="data" type="object">
   The function object.
 
-  <Expandable title="result fields">
+  <Expandable title="data fields">
     <ResponseField name="function_id" type="string">
       UUID of the function.
     </ResponseField>
@@ -72,12 +76,12 @@ Authorization: Bearer <your_token>
           UUID of the target circle.
         </ResponseField>
         <ResponseField name="effect.target_circle_name" type="string">
-          Display name of the target circle, if set.
+          Display name of the target circle. Present only if a name was sent when the effect was saved.
         </ResponseField>
       </Expandable>
     </ResponseField>
     <ResponseField name="conditions" type="array">
-      Condition objects attached to this function.
+      Condition objects, each as `{ "condition_id", "condition": { "parameter", "operator", "value" } }`.
     </ResponseField>
     <ResponseField name="circle_id" type="string">
       UUID of the circle this function is scoped to.
@@ -105,8 +109,9 @@ curl -X GET https://your-cliq-instance.com/api/programs/prog_abc123/functions/fn
 
 ```json
 {
+  "code": 200,
   "message": "Successfully fetched function.",
-  "result": {
+  "data": {
     "function_id": "fn_uuid_here",
     "name": "Flat $20 on purchase",
     "trigger": "purchase",
@@ -132,6 +137,7 @@ curl -X GET https://your-cliq-instance.com/api/programs/prog_abc123/functions/fn
 | Status | Description |
 |--------|-------------|
 | `200 OK` | Function returned successfully. |
+| `400 Bad Request` | The request used a promoter member token. |
 | `401 Unauthorized` | Missing or invalid Bearer token. |
 | `403 Forbidden` | Token does not have permission to read this function. |
 | `404 Not Found` | No function found with the given ID in this program. |

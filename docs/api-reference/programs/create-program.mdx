@@ -1,10 +1,10 @@
 ---
 title: "Create an Affiliate Program — Cliq API Reference"
 sidebarTitle: "Create Program"
-description: "POST /api/programs — Create a new affiliate or referral program. Requires Bearer Token. Supply name, currency, website, visibility, and referral key type."
+description: "POST /api/programs — Create a new affiliate or referral program. Requires a platform super admin Bearer Token. Supply name, currency, website, visibility, and referral key type."
 ---
 
-Use this endpoint to create a new affiliate or referral program under the authenticated user's account. The user who creates the program is automatically assigned the `admin` role for that program.
+Use this endpoint to create a new affiliate or referral program Only a platform **super admin** can create programs. The creator is added to the program with the `super_admin` role, and a default circle (`DEFAULT_CIRCLE`) is created for it.
 
 ## Method and Path
 
@@ -15,7 +15,7 @@ POST /api/programs
 ## Authentication
 
 <Note>
-  A valid **Bearer Token** is required. Obtain one from `POST /api/users/login` and include it as `Authorization: Bearer <token>`.
+  A valid **Bearer Token** of a user whose platform role is `super_admin` is required. Obtain one from `POST /api/users/login` and include it as `Authorization: Bearer <token>`. API keys and member tokens cannot create programs.
 </Note>
 
 ## Request
@@ -65,19 +65,23 @@ POST /api/programs
 <ParamField body="date_format" type="string">
   Format used when displaying dates in program reports.
 
-  Accepted values: `DD/MM/YYYY` | `YYYY/MM/DD` | `MM/DD/YYYY`
+  Accepted values: `DD/MM/YYYY` | `YYYY/MM/DD` | `MM/DD/YYYY`. Defaults to `DD/MM/YYYY`.
 </ParamField>
 
 ## Response
 
 A successful request returns HTTP `201 Created`.
 
+<ResponseField name="code" type="number">
+  HTTP status code of the response (`201`).
+</ResponseField>
+
 <ResponseField name="message" type="string">
   `"Successfully created program."`
 </ResponseField>
 
-<ResponseField name="result" type="object">
-  <Expandable title="result">
+<ResponseField name="data" type="object">
+  <Expandable title="data">
     <ResponseField name="program_id" type="string (uuid)">
       Unique identifier for the newly created program.
     </ResponseField>
@@ -143,6 +147,6 @@ curl -X POST https://your-cliq-instance.com/api/programs \
 | Code | Meaning |
 |---|---|
 | `201 Created` | Program was successfully created. |
-| `400 Bad Request` | Validation failed — check required fields and enum values. |
-| `401 Unauthorized` | Missing or invalid Bearer Token. |
-| `403 Forbidden` | Authenticated user lacks permission to create programs. |
+| `400 Bad Request` | Validation failed: a required field is missing, an enum or URL is invalid, or the body has a property that is not listed above. |
+| `401 Unauthorized` | Missing or invalid credentials. |
+| `403 Forbidden` | The caller is not a platform super admin. |

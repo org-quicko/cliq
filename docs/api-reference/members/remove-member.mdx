@@ -1,10 +1,10 @@
 ---
 title: "Remove Member — Remove a Member from a Promoter Team"
 sidebarTitle: "Remove Member"
-description: "Remove a member from a specific promoter's team within a Cliq program without deleting their account. Requires Bearer token with remove_member permission."
+description: "Remove a member from a specific promoter's team within a Cliq program without deleting their account. Requires an admin member of the promoter."
 ---
 
-The Remove Member endpoint removes a member from a specific promoter's team within a program. This action does not delete the member's account — it only disassociates them from the promoter team. The member's account continues to exist in Cliq. To permanently delete the account, use the [Delete Member](/api-reference/members/delete-member) endpoint. The caller must hold `remove_member` permission on the `PromoterMember` resource.
+The Remove Member endpoint removes a member from a specific promoter's team within a program. This action does not delete the member's account — it sets their membership in the promoter team to `inactive`. The member's account continues to exist in Cliq. To permanently delete the account, use the [Delete Member](/api-reference/members/delete-member) endpoint. The caller must hold `remove_member` permission on the `PromoterMember` resource.
 
 ## Endpoint
 
@@ -15,7 +15,7 @@ PATCH /api/programs/:program_id/promoters/:promoter_id/members/:member_id
 ## Authentication
 
 <Warning>
-  This endpoint requires authentication. Include a valid Bearer token in the `Authorization` header.
+  This endpoint requires authentication. Use the Bearer token of an `admin` member of the promoter. User tokens and API keys are refused.
 </Warning>
 
 ## Path Parameters
@@ -34,12 +34,16 @@ PATCH /api/programs/:program_id/promoters/:promoter_id/members/:member_id
 
 ## Response
 
+<ResponseField name="code" type="number">
+  The HTTP status code of the response. Example: `200`
+</ResponseField>
+
 <ResponseField name="message" type="string">
   A human-readable confirmation message. Example: `"Successfully removed member from promoter."`
 </ResponseField>
 
 <Note>
-  This endpoint returns HTTP `204 No Content` on success. The member's Cliq account is not deleted.
+  This endpoint returns HTTP `200 OK` on success, even if `member_id` is not in this team. The member's Cliq account is not deleted.
 </Note>
 
 ## Example Request
@@ -53,15 +57,16 @@ curl -X PATCH https://your-cliq-instance.com/api/programs/prog-1234-abcd-5678-ef
 
 ```json
 {
+  "code": 200,
   "message": "Successfully removed member from promoter."
 }
 ```
 
 ## Status Codes
 
-| Status Code | Description                                                            |
-|-------------|------------------------------------------------------------------------|
-| `204`       | No Content — member removed from the promoter team successfully.       |
-| `401`       | Unauthorized — missing or invalid Bearer token.                        |
-| `403`       | Forbidden — caller does not have `remove_member` permission.           |
-| `404`       | Not Found — the specified `promoter_id` or `member_id` does not exist. |
+| Status Code | Description |
+|-------------|-------------|
+| `200` | OK — request processed successfully. |
+| `400` | Bad Request — called with a user token. |
+| `401` | Unauthorized — missing or invalid credentials. |
+| `403` | Forbidden — `"Forbidden resource"`. The caller lacks `remove_member` permission, or the `promoter_id` is unknown. |

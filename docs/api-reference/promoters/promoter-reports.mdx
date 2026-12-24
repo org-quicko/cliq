@@ -23,14 +23,20 @@ Cliq provides five CSV report endpoints for promoters — one each for signups, 
 ## Authentication
 
 <Note>
-  A valid **Bearer Token** is required for all report endpoints. Include it as `Authorization: Bearer <token>`. The `member_id` header identifying the requesting member is also required.
+  One of: a **Bearer Token** of a member of this promoter, or this promoter's **API key** (`x-api-key` and `x-api-secret` headers). Users who belong to the program can download the signups, purchases, commissions, and referrals reports; a program API key can download all except referrals. A user or program API key only succeeds if the promoter has at least one member. Users cannot download the links report.
 </Note>
+
+## Date Range
+
+`start_date` and `end_date` filter records by creation time. Send both or neither: if either is missing, the report covers the last month. `end_date` is exclusive, so `2024-03-31` stops at the start of that day. An invalid date, or a start after the end, returns `400`.
 
 ---
 
 ## Signups Report
 
 Downloads a CSV file of all signups attributed to the promoter, optionally filtered by date range.
+
+Columns: `contact_id`, `sign_up_date`, `email`, `phone`, `external_id`, `utm_id`, `utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_content`. Email and phone are not masked.
 
 ### Method and Path
 
@@ -63,7 +69,6 @@ GET /api/programs/:program_id/promoters/:promoter_id/reports/signups
 ```bash
 curl -X GET "https://your-cliq-instance.com/api/programs/a1b2c3d4-0000-0000-0000-000000000001/promoters/p5e6f7g8-0000-0000-0000-000000000002/reports/signups?start_date=2024-01-01&end_date=2024-03-31" \
   -H "Authorization: Bearer $TOKEN" \
-  -H "member_id: m9z8y7x6-0000-0000-0000-000000000001" \
   -H "x-accept-type: application/json;format=sheet-json" \
   --output signups-report.csv
 ```
@@ -73,6 +78,8 @@ curl -X GET "https://your-cliq-instance.com/api/programs/a1b2c3d4-0000-0000-0000
 ## Purchases Report
 
 Downloads a CSV file of all purchases attributed to the promoter, optionally filtered by date range.
+
+Columns: `purchase_id`, `contact_id`, `purchase_date`, `item_id`, `amount`, `external_id`, `utm_id`, `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term`
 
 ### Method and Path
 
@@ -105,7 +112,6 @@ GET /api/programs/:program_id/promoters/:promoter_id/reports/purchases
 ```bash
 curl -X GET "https://your-cliq-instance.com/api/programs/a1b2c3d4-0000-0000-0000-000000000001/promoters/p5e6f7g8-0000-0000-0000-000000000002/reports/purchases?start_date=2024-01-01&end_date=2024-03-31" \
   -H "Authorization: Bearer $TOKEN" \
-  -H "member_id: m9z8y7x6-0000-0000-0000-000000000001" \
   -H "x-accept-type: application/json;format=sheet-json" \
   --output purchases-report.csv
 ```
@@ -115,6 +121,8 @@ curl -X GET "https://your-cliq-instance.com/api/programs/a1b2c3d4-0000-0000-0000
 ## Commissions Report
 
 Downloads a CSV file of all commission records for the promoter, optionally filtered by date range.
+
+Columns: `commission_id`, `type`, `reference_id`, `commission`, `created_at`
 
 ### Method and Path
 
@@ -147,7 +155,6 @@ GET /api/programs/:program_id/promoters/:promoter_id/reports/commissions
 ```bash
 curl -X GET "https://your-cliq-instance.com/api/programs/a1b2c3d4-0000-0000-0000-000000000001/promoters/p5e6f7g8-0000-0000-0000-000000000002/reports/commissions?start_date=2024-01-01&end_date=2024-03-31" \
   -H "Authorization: Bearer $TOKEN" \
-  -H "member_id: m9z8y7x6-0000-0000-0000-000000000001" \
   -H "x-accept-type: application/json;format=sheet-json" \
   --output commissions-report.csv
 ```
@@ -157,6 +164,8 @@ curl -X GET "https://your-cliq-instance.com/api/programs/a1b2c3d4-0000-0000-0000
 ## Links Report
 
 Downloads a CSV file of link analytics for the promoter's referral links, optionally filtered by date range.
+
+Columns: `link_id`, `name`, `signups`, `purchases`, `commission`, `created_at`. The date range applies to when the link was created; the counts are all-time.
 
 ### Method and Path
 
@@ -189,7 +198,6 @@ GET /api/programs/:program_id/promoters/:promoter_id/reports/links
 ```bash
 curl -X GET "https://your-cliq-instance.com/api/programs/a1b2c3d4-0000-0000-0000-000000000001/promoters/p5e6f7g8-0000-0000-0000-000000000002/reports/links?start_date=2024-01-01&end_date=2024-03-31" \
   -H "Authorization: Bearer $TOKEN" \
-  -H "member_id: m9z8y7x6-0000-0000-0000-000000000001" \
   -H "x-accept-type: application/json;format=sheet-json" \
   --output links-report.csv
 ```
@@ -199,6 +207,8 @@ curl -X GET "https://your-cliq-instance.com/api/programs/a1b2c3d4-0000-0000-0000
 ## Referrals Report
 
 Downloads a CSV file of all referral records for the promoter, optionally filtered by date range.
+
+Columns: `contact_id`, `status`, `contact_info`, `total_revenue`, `total_commission`, `created_at`, `updated_at`
 
 ### Method and Path
 
@@ -231,7 +241,6 @@ GET /api/programs/:program_id/promoters/:promoter_id/reports/referrals
 ```bash
 curl -X GET "https://your-cliq-instance.com/api/programs/a1b2c3d4-0000-0000-0000-000000000001/promoters/p5e6f7g8-0000-0000-0000-000000000002/reports/referrals?start_date=2024-01-01&end_date=2024-03-31" \
   -H "Authorization: Bearer $TOKEN" \
-  -H "member_id: m9z8y7x6-0000-0000-0000-000000000001" \
   -H "x-accept-type: application/json;format=sheet-json" \
   --output referrals-report.csv
 ```
@@ -245,7 +254,7 @@ All report endpoints stream a CSV file when the request is valid. Response heade
 | Header | Value |
 |---|---|
 | `Content-Type` | `text/csv; charset=utf-8` |
-| `Content-Disposition` | `attachment; filename="<ReportType>_<timestamp>.csv"` |
+| `Content-Disposition` | `attachment; filename="<ReportType> Report.csv"` |
 | `X-Content-Type-Options` | `nosniff` |
 | `Cache-Control` | `no-store` |
 
@@ -254,7 +263,7 @@ All report endpoints stream a CSV file when the request is valid. Response heade
 | Code | Meaning |
 |---|---|
 | `200 OK` | CSV report streamed successfully. |
-| `400 Bad Request` | Missing or invalid `x-accept-type` header, or invalid date format. |
-| `401 Unauthorized` | Missing or invalid Bearer Token. |
-| `403 Forbidden` | Authenticated member lacks permission to download reports for this promoter. |
+| `400 Bad Request` | Missing or wrong `x-accept-type`, invalid date range, promoter not enrolled or terms not accepted, or a user requesting the links report. |
+| `401 Unauthorized` | Missing or invalid credentials. |
+| `403 Forbidden` | The caller cannot download this report. |
 | `500 Internal Server Error` | Report generation failed server-side. |

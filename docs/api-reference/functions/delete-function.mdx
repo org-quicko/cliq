@@ -18,7 +18,7 @@ DELETE /api/programs/:program_id/functions/:function_id
 
 ## Authentication
 
-All requests require a Bearer token in the `Authorization` header.
+All requests require a program user Bearer token in the `Authorization` header. The user needs the admin or editor role in the program. API keys cannot manage or read functions.
 
 ```text
 Authorization: Bearer <your_token>
@@ -36,9 +36,15 @@ Authorization: Bearer <your_token>
 
 ## Response
 
+<ResponseField name="code" type="number">
+  HTTP status code of the response (`200`).
+</ResponseField>
+
 <ResponseField name="message" type="string">
   Confirmation message — `"Successfully deleted function."`
 </ResponseField>
+
+The response has no `data` field.
 
 ## Example
 
@@ -51,6 +57,7 @@ curl -X DELETE https://your-cliq-instance.com/api/programs/prog_abc123/functions
 
 ```json
 {
+  "code": 200,
   "message": "Successfully deleted function."
 }
 ```
@@ -60,6 +67,7 @@ curl -X DELETE https://your-cliq-instance.com/api/programs/prog_abc123/functions
 | Status | Description |
 |--------|-------------|
 | `200 OK` | Function deleted successfully. |
+| `400 Bad Request` | The request used a promoter member token. |
 | `401 Unauthorized` | Missing or invalid Bearer token. |
 | `403 Forbidden` | Token does not have permission to delete this function. |
 | `404 Not Found` | No function found with the given ID in this program. |

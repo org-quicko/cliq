@@ -4,7 +4,7 @@ sidebarTitle: "Get Circles"
 description: "GET /api/programs/:program_id/circles — Retrieve a paginated list of all promoter segments (circles) within a given program."
 ---
 
-Use this endpoint to retrieve all circles that exist within a program. The response is paginated and can be filtered by circle name. Circles represent promoter segments and are used alongside commission functions to determine which payout rules apply to which group of promoters.
+Use this endpoint to retrieve all circles that exist within a program. The response is a paginated table in workbook format and can be filtered by circle name. Circles represent promoter segments and are used alongside commission functions to determine which payout rules apply to which group of promoters.
 
 ## Method and Path
 
@@ -15,7 +15,7 @@ GET /api/programs/:program_id/circles
 ## Authentication
 
 <Note>
-  A valid **Bearer Token** is required. Include it in every request as `Authorization: Bearer <token>`.
+  Send a program user **Bearer Token** (`Authorization: Bearer <token>`) or a program **API key** (`x-api-key` and `x-api-secret`). Any role in the program can read. Promoter API keys and promoter member tokens are rejected.
 </Note>
 
 ## Request
@@ -44,37 +44,55 @@ GET /api/programs/:program_id/circles
 
 A successful request returns HTTP `200 OK`.
 
+<ResponseField name="code" type="number">
+  HTTP status code of the response (`200`).
+</ResponseField>
+
 <ResponseField name="message" type="string">
   `"Successfully fetched all circles."`
 </ResponseField>
 
-<ResponseField name="result" type="object">
-  <Expandable title="result">
-    <ResponseField name="data" type="array">
-      Array of circle objects.
-      <Expandable title="circle">
-        <ResponseField name="circle_id" type="string (uuid)">
-          Unique identifier for the circle.
-        </ResponseField>
-        <ResponseField name="name" type="string">
-          Display name of the circle.
-        </ResponseField>
-        <ResponseField name="is_default_circle" type="boolean">
-          Whether this circle is the default circle for the program.
-        </ResponseField>
-        <ResponseField name="created_at" type="string (ISO 8601)">
-          Timestamp when the circle was created.
-        </ResponseField>
-        <ResponseField name="updated_at" type="string (ISO 8601)">
-          Timestamp when the circle was last updated.
-        </ResponseField>
-      </Expandable>
+<ResponseField name="data" type="object">
+  A workbook. The circles are rows of the `circle_table` table, at `data.sheets[0].blocks[0]`. Each row is an array whose values follow the order of `header`.
+
+  <Expandable title="data">
+    <ResponseField name="sheets[0].blocks[0].header" type="array of strings">
+      `["circle_id", "name", "number_of_promoters", "is_default_circle"]`
     </ResponseField>
-    <ResponseField name="count" type="number">
-      Total number of circles matching the query.
+    <ResponseField name="sheets[0].blocks[0].rows" type="array of arrays">
+      One array per circle: ID (string), name (string), number of promoters (number), default flag (boolean).
+    </ResponseField>
+    <ResponseField name="metadata" type="object">
+      `skip`, `take` and `total`, where `total` counts all matching circles.
     </ResponseField>
   </Expandable>
 </ResponseField>
+
+```json
+{
+  "code": 200,
+  "message": "Successfully fetched all circles.",
+  "data": {
+    "sheets": [
+      {
+        "blocks": [
+          {
+            "header": ["circle_id", "name", "number_of_promoters", "is_default_circle"],
+            "rows": [["c1d2e3f4-0000-0000-0000-000000000002", "VIP Partners", 2, false]],
+            "name": "circle_table",
+            "@entity": "table"
+          }
+        ],
+        "name": "circle_sheet",
+        "@entity": "sheet"
+      }
+    ],
+    "metadata": { "skip": 0, "take": 10, "total": 1 },
+    "name": "circle_workbook",
+    "@entity": "workbook"
+  }
+}
+```
 
 ## Example
 
@@ -88,5 +106,6 @@ curl -X GET "https://your-cliq-instance.com/api/programs/a1b2c3d4-0000-0000-0000
 | Code | Meaning |
 |---|---|
 | `200 OK` | Circles retrieved successfully. |
-| `401 Unauthorized` | Missing or invalid Bearer Token. |
+| `400 Bad Request` | The request used a promoter member token. |
+| `401 Unauthorized` | Missing or invalid credentials. |
 | `403 Forbidden` | Authenticated caller lacks read access to this program's circles. |

@@ -67,7 +67,7 @@ The `purchase.created` event is published by Cliq whenever a contact successfull
     </ResponseField>
 
     <ResponseField name="external_id" type="string">
-      An external identifier supplied by your system when the purchase was posted.
+      The external identifier stored on the contact. It is set only when the contact was first created, so it can differ from the value sent with this purchase.
     </ResponseField>
 
     <ResponseField name="promoter_id" type="string (uuid)" required>
@@ -78,7 +78,7 @@ The `purchase.created` event is published by Cliq whenever a contact successfull
       The ID of the referral link through which this purchase occurred.
     </ResponseField>
 
-    <ResponseField name="item_id" type="string">
+    <ResponseField name="item_id" type="string" required>
       The identifier of the purchased item, as provided when the purchase was recorded.
     </ResponseField>
 

@@ -7,10 +7,10 @@ This package contains the backend API for the Cliq platform, providing all core 
 
 - **Framework:** NestJS 12 (Node.js)
 - **Language:** TypeScript
-- **Database:** PostgreSQL (configurable)
+- **Database:** PostgreSQL
 - **ORM:** TypeORM 1.x
-- **API Documentation:** OpenAPI (Swagger)
-- **Authentication:** JWT, Role-based access control
+- **API Documentation:** OpenAPI annotations (`@nestjs/swagger`)
+- **Authentication:** JWT and API keys, role-based access control (CASL)
 - **Queue & Jobs:** BullMQ (Redis-backed)
 - **Validation:** class-validator, class-transformer
 - **Containerization:** Docker
@@ -22,11 +22,12 @@ This package contains the backend API for the Cliq platform, providing all core 
 
 ```text
 api/
-├── src/                # Main source code (controllers, services, modules, etc.)
-├── db/                 # Database configuration and migrations
-├── generated/          # Generated schemas and sources
-├── resources/          # Static and schema resources
-├── scripts/            # Utility scripts
+├── src/                # Controllers, services, modules, entities, guards, etc.
+├── db/                 # TypeORM data source, migrations and seed script
+├── common/             # Excel workbooks
+├── test/               # Integration and end-to-end tests
+├── scripts/            # Docker entrypoint (runs migrations)
+├── openapi-lock.json
 ├── package.json
 ├── nest-cli.json
 └── README.md
@@ -37,9 +38,9 @@ api/
 
 ### Prerequisites
 
-- Node.js 22.12+ (NestJS 12 requires it)
-- npm or yarn
-- PostgreSQL (or your configured database)
+- Node.js 22.13+
+- npm
+- PostgreSQL
 - Redis (for queues and background jobs)
 - Docker (the integration and e2e tests start throwaway Postgres and Redis containers)
 
@@ -51,19 +52,37 @@ api/
    npm install
    ```
 
-2. Copy `.env.example` to `.env` and configure your environment variables.
+2. Create a `.env` file with at least:
 
-3. Run database migrations (if required):
+   ```sh
+   DB_URL=postgres://user:password@localhost:5432/cliq
+   JWT_SECRET=a-long-random-secret
+   JWT_EXPIRES_IN=30d
+   REDIS_HOST=localhost
+   REDIS_PORT=6379
+   ```
+
+   See [environment variables](../docs/configuration/environment-variables.mdx) for the rest.
+
+3. Run database migrations:
 
    ```sh
    npm run db:migration-run
    ```
 
-4. Start the development server:
+4. Optionally load demo data. This creates a sample program and, if no super admin exists, the account `admin@cliq.com` / `adminadmin`. Use it only for local development.
+
+   ```sh
+   npm run db:seed
+   ```
+
+5. Start the development server:
 
    ```sh
    npm run start:dev
    ```
+
+   When `NODE_ENV` is not `production`, the app also synchronizes the schema with the entities at startup.
 
 
 ## Testing 🧪

@@ -1,10 +1,10 @@
 ---
 title: "Create a Promoter in a Program — Cliq API Reference"
 sidebarTitle: "Create Promoter"
-description: "POST /api/programs/:program_id/promoters — Create a new promoter affiliate inside a program. Requires a Bearer Token and member_id header."
+description: "POST /api/programs/:program_id/promoters — Create a new promoter affiliate inside a program. Requires a member or admin Bearer Token, or a program API key."
 ---
 
-Use this endpoint to create a new promoter (affiliate) within an existing program. The caller must supply a `member_id` header identifying which program member is performing the action. Once created, the promoter can generate referral links, earn commissions, and be tracked through the program dashboard.
+Use this endpoint to create a new promoter (affiliate) within an existing program. A new promoter is **not yet part of the program**: enrol it with [Register Promoter](/api-reference/promoters/register-promoter) before it can create links or be read through the program. When a member creates the promoter, that member becomes its `admin`; a promoter created by a user or API key has no members.
 
 ## Method and Path
 
@@ -15,7 +15,7 @@ POST /api/programs/:program_id/promoters
 ## Authentication
 
 <Note>
-  A valid **Bearer Token** is required. Include it as `Authorization: Bearer <token>`. Additionally, pass the acting member's identifier as a `member_id` request header.
+  One of: a member **Bearer Token**, a **Bearer Token** of a platform super admin or of a user with the `admin` role in the program, or a program **API key** (`x-api-key` and `x-api-secret` headers).
 </Note>
 
 ## Request
@@ -26,12 +26,6 @@ POST /api/programs/:program_id/promoters
   Unique identifier of the program in which the promoter will be created.
 </ParamField>
 
-### Headers
-
-<ParamField header="member_id" type="string (uuid)" required>
-  The UUID of the member performing this action on behalf of the program.
-</ParamField>
-
 ### Body Parameters
 
 <ParamField body="name" type="string" required>
@@ -39,42 +33,43 @@ POST /api/programs/:program_id/promoters
 </ParamField>
 
 <ParamField body="logo_url" type="string">
-  Publicly accessible URL for the promoter's logo image. Must be a valid URL string.
+  Publicly accessible URL for the promoter's logo image. Any string is accepted.
 </ParamField>
 
 ## Response
 
 A successful request returns HTTP `201 Created`.
 
+<ResponseField name="code" type="number">
+  HTTP status code of the response (`201`).
+</ResponseField>
+
 <ResponseField name="message" type="string">
   `"Successfully created promoter."`
 </ResponseField>
 
-<ResponseField name="result" type="object">
-  <Expandable title="result">
+<ResponseField name="data" type="object">
+  <Expandable title="data">
     <ResponseField name="promoter_id" type="string (uuid)">
-      Unique identifier for the newly created promoter.
+      Unique identifier for the promoter.
     </ResponseField>
     <ResponseField name="name" type="string">
       Display name of the promoter.
     </ResponseField>
     <ResponseField name="logo_url" type="string">
-      URL of the promoter's logo, if provided.
+      URL of the promoter's logo, if set.
     </ResponseField>
     <ResponseField name="status" type="string">
-      Initial status of the promoter. One of `active` | `archived`.
+      `active` or `archived`.
     </ResponseField>
     <ResponseField name="accepted_terms_and_conditions" type="boolean">
       Whether the promoter has accepted the program's terms and conditions.
     </ResponseField>
-    <ResponseField name="admin_member_email" type="string">
-      Email address of the promoter's admin member, if available.
-    </ResponseField>
     <ResponseField name="created_at" type="string (ISO 8601)">
-      Timestamp when the promoter was created.
+      When the promoter was created.
     </ResponseField>
     <ResponseField name="updated_at" type="string (ISO 8601)">
-      Timestamp when the promoter was last updated.
+      When the promoter was last updated.
     </ResponseField>
   </Expandable>
 </ResponseField>
@@ -84,7 +79,6 @@ A successful request returns HTTP `201 Created`.
 ```bash
 curl -X POST https://your-cliq-instance.com/api/programs/a1b2c3d4-0000-0000-0000-000000000001/promoters \
   -H "Authorization: Bearer $TOKEN" \
-  -H "member_id: m9z8y7x6-0000-0000-0000-000000000001" \
   -H "Content-Type: application/json" \
   -d '{
     "name": "Jane Smith",
@@ -97,6 +91,6 @@ curl -X POST https://your-cliq-instance.com/api/programs/a1b2c3d4-0000-0000-0000
 | Code | Meaning |
 |---|---|
 | `201 Created` | Promoter was successfully created. |
-| `400 Bad Request` | Validation failed — check required fields and value formats. |
-| `401 Unauthorized` | Missing or invalid Bearer Token. |
-| `403 Forbidden` | Authenticated member lacks permission to create promoters in this program. |
+| `400 Bad Request` | `name` is missing, or the body has an unknown property. |
+| `401 Unauthorized` | Missing or invalid credentials, or the member already belongs to a promoter in this program. |
+| `403 Forbidden` | The caller is not allowed to create promoters. |

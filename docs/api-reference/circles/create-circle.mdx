@@ -4,7 +4,7 @@ sidebarTitle: "Create Circle"
 description: "POST /api/programs/:program_id/circles — Create a new promoter segment (circle) inside a program to apply targeted commission rules."
 ---
 
-Use this endpoint to create a new circle within an existing program. Circles are named segments that group promoters together, allowing you to apply different commission functions to each segment. When a promoter joins a program they are placed in the default circle; you can then move them into custom circles to control which commission rules apply to them.
+Use this endpoint to create a new circle within an existing program. Circles are named segments that group promoters together, allowing you to apply different commission functions to each segment. When a promoter joins a program they are placed in the default circle; you can then add them to custom circles to control which commission rules apply to them.
 
 ## Method and Path
 
@@ -15,7 +15,7 @@ POST /api/programs/:program_id/circles
 ## Authentication
 
 <Note>
-  A valid **Bearer Token** is required. Include it in every request as `Authorization: Bearer <token>`.
+  Send a program user **Bearer Token** (`Authorization: Bearer <token>`) or a program **API key** (`x-api-key` and `x-api-secret`). Program users need the admin or editor role. Promoter API keys and promoter member tokens are rejected.
 </Note>
 
 ## Request
@@ -32,27 +32,31 @@ POST /api/programs/:program_id/circles
   Display name for the new circle (e.g. `"VIP Partners"` or `"Tier 1"`).
 </ParamField>
 
-<ParamField body="is_default_circle" type="boolean">
-  When `true`, designates this circle as the default circle for the program. Promoters are automatically placed in the default circle when they join. Defaults to `false` if omitted.
+<ParamField body="isDefaultCircle" type="boolean">
+  Marks the circle as a default circle. Defaults to `false`. Every program already has one default circle, and the API does not clear that flag when you set it on another circle. The field name is camelCase; `is_default_circle` is rejected.
 </ParamField>
 
 ## Response
 
 A successful request returns HTTP `201 Created`.
 
+<ResponseField name="code" type="number">
+  HTTP status code of the response (`201`).
+</ResponseField>
+
 <ResponseField name="message" type="string">
   `"Circle created successfully"`
 </ResponseField>
 
-<ResponseField name="result" type="object">
-  <Expandable title="result">
+<ResponseField name="data" type="object">
+  <Expandable title="data">
     <ResponseField name="circle_id" type="string (uuid)">
       Unique identifier for the newly created circle.
     </ResponseField>
     <ResponseField name="name" type="string">
       Display name of the circle.
     </ResponseField>
-    <ResponseField name="is_default_circle" type="boolean">
+    <ResponseField name="isDefaultCircle" type="boolean">
       Whether this circle is the default circle for the program.
     </ResponseField>
     <ResponseField name="created_at" type="string (ISO 8601)">
@@ -72,7 +76,7 @@ curl -X POST https://your-cliq-instance.com/api/programs/a1b2c3d4-0000-0000-0000
   -H "Content-Type: application/json" \
   -d '{
     "name": "VIP Partners",
-    "is_default_circle": false
+    "isDefaultCircle": false
   }'
 ```
 
@@ -82,5 +86,5 @@ curl -X POST https://your-cliq-instance.com/api/programs/a1b2c3d4-0000-0000-0000
 |---|---|
 | `201 Created` | Circle was successfully created. |
 | `400 Bad Request` | Validation failed — check required fields and value formats. |
-| `401 Unauthorized` | Missing or invalid Bearer Token. |
+| `401 Unauthorized` | Missing or invalid credentials. |
 | `403 Forbidden` | Authenticated caller lacks permission to create circles in this program. |

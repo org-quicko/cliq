@@ -28,12 +28,16 @@ This endpoint is **public**. No `Authorization` header or API key is required.
 
 A successful request returns HTTP `200 OK`.
 
+<ResponseField name="code" type="number">
+  HTTP status code of the response (`200`).
+</ResponseField>
+
 <ResponseField name="message" type="string">
   `"Successfully fetched program."`
 </ResponseField>
 
-<ResponseField name="result" type="object">
-  <Expandable title="result">
+<ResponseField name="data" type="object">
+  <Expandable title="data">
     <ResponseField name="program_id" type="string (uuid)">
       Unique identifier for the program.
     </ResponseField>

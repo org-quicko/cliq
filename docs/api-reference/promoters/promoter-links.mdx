@@ -1,10 +1,10 @@
 ---
 title: "Promoter Summary and Link Analytics — Cliq API Reference"
 sidebarTitle: "Link Analytics"
-description: "GET promoter summary and links-summary endpoints — Retrieve aggregated performance stats and per-link breakdowns for a promoter over a date range."
+description: "GET promoter summary, links-summary, analytics and link_analytics endpoints — performance totals and per-link breakdowns for a promoter."
 ---
 
-These two endpoints provide performance summary data for a promoter: one returns an overall aggregate view (total commissions, signups, purchases) and the other breaks that data down by individual referral links. Both support flexible date filtering via a preset `period` or explicit `startDate` / `endDate` parameters.
+These endpoints provide performance data for a promoter. The two summary endpoints give totals and a per-link breakdown for a date range, chosen with `period` (and `startDate` / `endDate` for a custom range). The two analytics endpoints give all-time totals and all-time per-link figures.
 
 ## Endpoints
 
@@ -20,10 +20,22 @@ GET /api/programs/:program_id/promoters/:promoter_id/summary
 GET /api/programs/:program_id/promoters/:promoter_id/links-summary
 ```
 
+### All-time Totals
+
+```http
+GET /api/programs/:program_id/promoters/:promoter_id/analytics
+```
+
+### All-time Link Analytics
+
+```http
+GET /api/programs/:program_id/promoters/:promoter_id/link_analytics
+```
+
 ## Authentication
 
 <Note>
-  A valid **Bearer Token** is required for both endpoints. Include it as `Authorization: Bearer <token>`.
+  For the two summary endpoints and all-time totals: a **Bearer Token** of a member of this promoter or of a user who belongs to the program, or this promoter's **API key** (`x-api-key` and `x-api-secret` headers); program API keys receive `403 Forbidden`. For link analytics: a member of this promoter, a program API key, or the promoter's API key; users receive `400 Bad Request`.
 </Note>
 
 ---
@@ -45,44 +57,40 @@ Retrieves aggregated performance metrics for a single promoter within a program.
 ### Query Parameters
 
 <ParamField query="period" type="string">
-  Preset time window for analytics. Defaults to `30days`. Examples: `7days`, `30days`, `90days`.
+  One of `7days`, `30days`, `3months`, `6months`, `1year`, `all`, or `custom`. Defaults to `30days`; any other value also uses the last 30 days.
 </ParamField>
 
 <ParamField query="startDate" type="string (ISO 8601)">
-  Start of a custom date range. Use together with `endDate` to override the `period` preset.
+  Start of the range. Used only with `period=custom`, where it is required.
 </ParamField>
 
 <ParamField query="endDate" type="string (ISO 8601)">
-  End of a custom date range. Use together with `startDate` to override the `period` preset.
+  End of the range. Used only with `period=custom`, where it is required.
 </ParamField>
 
 ### Response
 
 A successful request returns HTTP `200 OK`.
 
+<ResponseField name="code" type="number">
+  HTTP status code of the response (`200`).
+</ResponseField>
+
 <ResponseField name="message" type="string">
   `"Successfully fetched promoter summary analytics."`
 </ResponseField>
 
-<ResponseField name="result" type="object">
-  <Expandable title="result">
-    <ResponseField name="promoter_id" type="string (uuid)">
-      Unique identifier for the promoter.
+<ResponseField name="data" type="object">
+  A sheet-json workbook (`PromoterWorkbook`). Each entry of a table's `rows` is an array in `header` order.
+  <Expandable title="data">
+    <ResponseField name="sheets" type="array">
+      `promoter_analytics_sheet` has:
+
+      - `promoter_analytics_table`: `program_id`, `promoter_id`, `promoter_name`, `total_signups`, `total_purchases`, `total_revenue`, `total_commission`, `signup_commission`, `purchase_commission` (one row).
+      - `date_wise_promoter_analytics_table`: `date`, `signups`, `purchases`, `revenue`, `commission`, `signup_commission`, `purchase_commission`.
     </ResponseField>
-    <ResponseField name="total_signup_commission" type="number">
-      Total commission earned from signup conversions.
-    </ResponseField>
-    <ResponseField name="total_purchase_commission" type="number">
-      Total commission earned from purchase conversions.
-    </ResponseField>
-    <ResponseField name="total_signups" type="number">
-      Total number of referred signups.
-    </ResponseField>
-    <ResponseField name="total_purchases" type="number">
-      Total number of referred purchases.
-    </ResponseField>
-    <ResponseField name="total_revenue" type="number">
-      Total revenue attributed to the promoter.
+    <ResponseField name="metadata" type="object">
+      `period`, `startDate`, `endDate`, and `dataType` (grouping of the date-wise rows).
     </ResponseField>
   </Expandable>
 </ResponseField>
@@ -113,19 +121,19 @@ Retrieves a paginated breakdown of performance metrics grouped by each individua
 ### Query Parameters
 
 <ParamField query="period" type="string">
-  Preset time window for analytics. Defaults to `30days`. Examples: `7days`, `30days`, `90days`.
+  One of `7days`, `30days`, `3months`, `6months`, `1year`, `all`, or `custom`. Defaults to `30days`; any other value also uses the last 30 days.
 </ParamField>
 
 <ParamField query="startDate" type="string (ISO 8601)">
-  Start of a custom date range. Use together with `endDate` to override the `period` preset.
+  Start of the range. Used only with `period=custom`, where it is required.
 </ParamField>
 
 <ParamField query="endDate" type="string (ISO 8601)">
-  End of a custom date range. Use together with `startDate` to override the `period` preset.
+  End of the range. Used only with `period=custom`, where it is required.
 </ParamField>
 
 <ParamField query="sort_order" type="string">
-  Sort direction. Accepted values: `ASC` | `DESC`. Defaults to `DESC` (newest first).
+  Sort direction by link creation date. Accepted values: `ASC` | `DESC`. Defaults to `DESC` (newest first).
 </ParamField>
 
 <ParamField query="skip" type="number">
@@ -140,37 +148,19 @@ Retrieves a paginated breakdown of performance metrics grouped by each individua
 
 A successful request returns HTTP `200 OK`.
 
+<ResponseField name="code" type="number">
+  HTTP status code of the response (`200`).
+</ResponseField>
+
 <ResponseField name="message" type="string">
   `"Successfully fetched promoter links summary."`
 </ResponseField>
 
-<ResponseField name="result" type="object">
-  <Expandable title="result">
-    <ResponseField name="data" type="array">
-      Array of per-link analytics records.
-      <Expandable title="link summary entry">
-        <ResponseField name="link_id" type="string (uuid)">
-          Unique identifier for the referral link.
-        </ResponseField>
-        <ResponseField name="url" type="string">
-          The referral link URL.
-        </ResponseField>
-        <ResponseField name="signups" type="number">
-          Number of signups driven by this link.
-        </ResponseField>
-        <ResponseField name="purchases" type="number">
-          Number of purchases driven by this link.
-        </ResponseField>
-        <ResponseField name="commission" type="number">
-          Total commission earned through this link.
-        </ResponseField>
-        <ResponseField name="created_at" type="string (ISO 8601)">
-          Timestamp when the link was created.
-        </ResponseField>
-      </Expandable>
-    </ResponseField>
-    <ResponseField name="count" type="number">
-      Total number of link records for this promoter.
+<ResponseField name="data" type="object">
+  A sheet-json workbook (`PromoterWorkbook`).
+  <Expandable title="data">
+    <ResponseField name="sheets" type="array">
+      `link_analytics_table` has the columns `link_id`, `link_name`, `ref_val`, `promoter_id`, `signups`, `purchases`, `commission`, `created_at`, `program_website`. Its `metadata` holds `website`, `programId`, `period`, `startDate`, `endDate`, `count`, `skip`, `take`, and `hasMore`.
     </ResponseField>
   </Expandable>
 </ResponseField>
@@ -184,12 +174,45 @@ curl -X GET "https://your-cliq-instance.com/api/programs/a1b2c3d4-0000-0000-0000
 
 ---
 
+## All-time Totals
+
+`GET /api/programs/:program_id/promoters/:promoter_id/analytics` returns the promoter's lifetime totals. The message is `"Successfully got promoter analytics."`.
+
+By default, `data` is an object with **camelCase** fields: `promoterId`, `programId`, `totalRevenue`, `totalCommission`, `totalSignUps`, `totalPurchases`, and, once the promoter has activity, `signupCommission`, `purchaseCommission`, `createdAt`, `updatedAt`. With the header `x-accept-type: application/json;format=sheet-json`, `data` is a `PromoterWorkbook` with a `promoter_analytics_table` (`promoter_name` is empty).
+
+---
+
+## All-time Link Analytics
+
+`GET /api/programs/:program_id/promoters/:promoter_id/link_analytics` returns all-time figures per link. The message is `"Successfully got promoter link analytics."`.
+
+<ParamField query="sort_by" type="string">
+  `createdAt` or `commission`. Unsorted when omitted.
+</ParamField>
+
+<ParamField query="sort_order" type="string" default="DESC">
+  `ASC` or `DESC`.
+</ParamField>
+
+<ParamField query="skip" type="number" default="0">
+  Number of records to skip.
+</ParamField>
+
+<ParamField query="take" type="number" default="10">
+  Maximum number of records to return.
+</ParamField>
+
+By default, `data` is an array of objects with `linkId`, `name`, `refVal`, `programId`, `promoterId`, `signups`, `purchases`, `commission`, `createdAt`, and `updatedAt`. With the sheet-json `x-accept-type` header, `data` is a `PromoterWorkbook` with a `link_analytics_table` whose `metadata` holds `programId`, `website`, and `count`.
+
+---
+
 ## Status Codes
 
 | Code | Meaning |
 |---|---|
-| `200 OK` | Summary or analytics data retrieved successfully. |
-| `400 Bad Request` | Invalid path or query parameters. |
-| `401 Unauthorized` | Missing or invalid Bearer Token. |
-| `403 Forbidden` | Authenticated member lacks access to this promoter's data. |
-| `404 Not Found` | Promoter or program not found. |
+| `200 OK` | Data retrieved successfully. |
+| `400 Bad Request` | The promoter is not enrolled or has not accepted the terms (analytics endpoints), or a user called `link_analytics`. |
+| `401 Unauthorized` | Missing or invalid credentials. |
+| `403 Forbidden` | The caller cannot access this promoter's data. |
+| `404 Not Found` | No program or promoter found (analytics endpoints). |
+| `500 Internal Server Error` | `period=custom` without both dates, or an unknown promoter on the summary endpoint. |

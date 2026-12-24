@@ -1,10 +1,10 @@
 ---
 title: "Update an Affiliate Program — Cliq API Reference"
 sidebarTitle: "Update Program"
-description: "PATCH /api/programs/:program_id — Update one or more fields of an existing affiliate program. Requires Bearer Token with program admin role."
+description: "PATCH /api/programs/:program_id — Update one or more fields of an existing affiliate program. Requires a program admin Bearer Token or a program API key."
 ---
 
-Partially update an existing affiliate program. All body fields are optional — only the fields you include will be modified. The authenticated user must hold the `admin` role within the program.
+Partially update an existing affiliate program. All body fields are optional — only the fields you include will be modified. 
 
 ## Method and Path
 
@@ -15,7 +15,7 @@ PATCH /api/programs/:program_id
 ## Authentication
 
 <Note>
-  A valid **Bearer Token** is required, and the authenticated user must have the **admin** role in the target program.
+  One of: a **Bearer Token** of a user with the `admin` or `super_admin` role in the program (or a platform super admin), or a program **API key** (`x-api-key` and `x-api-secret` headers).
 </Note>
 
 ## Request
@@ -74,6 +74,10 @@ All body fields are optional. Include only the fields you wish to change.
 
 A successful request returns HTTP `200 OK`. The response does not include the updated program object — use `GET /api/programs/:program_id` to retrieve the latest state.
 
+<ResponseField name="code" type="number">
+  HTTP status code of the response (`200`).
+</ResponseField>
+
 <ResponseField name="message" type="string">
   `"Successfully updated program."`
 </ResponseField>
@@ -97,7 +101,7 @@ curl -X PATCH https://your-cliq-instance.com/api/programs/$PROGRAM_ID \
 | Code | Meaning |
 |---|---|
 | `200 OK` | Program updated successfully. |
-| `400 Bad Request` | Validation error on one or more supplied fields. |
-| `401 Unauthorized` | Missing or invalid Bearer Token. |
-| `403 Forbidden` | Authenticated user does not have admin role for this program. |
+| `400 Bad Request` | Validation error, or a property that is not listed above (`referral_key_type` cannot be changed). |
+| `401 Unauthorized` | Missing or invalid credentials. |
+| `403 Forbidden` | The caller is not allowed to update this program. |
 | `404 Not Found` | No program found with the given `program_id`. |

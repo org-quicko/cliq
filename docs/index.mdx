@@ -1,10 +1,10 @@
 ---
 title: "Cliq: Self-Hosted Affiliate & Referral Management"
 sidebarTitle: "Home"
-description: "Cliq is a self-hosted affiliate software for startups. Deploy on your own infrastructure and manage referral programs, promoters, commissions, and analytics via REST API."
+description: "Cliq is a self-hosted affiliate software for startups. Deploy on your own infrastructure and manage referral programs, promoters, commissions, and analytics with a REST API, an admin portal, and a promoter portal."
 ---
 
-Cliq is an open-source, self-hosted affiliate and referral management platform built for startups. Run it on your own servers, connect it to your product via a simple REST API, and start tracking signups, purchases, and commissions in minutes.
+Cliq is an open-source, self-hosted affiliate and referral management platform built for startups. Run it on your own servers, manage it in the admin portal, give affiliates a promoter portal, and connect it to your product with a REST API to track signups, purchases, and commissions.
 
 <CardGroup cols={2}>
   <Card title="Quickstart" icon="rocket" href="/quickstart">
@@ -31,16 +31,16 @@ Cliq is an open-source, self-hosted affiliate and referral management platform b
     Manage multiple affiliate programs, each with its own promoters, users, and analytics.
   </Card>
   <Card title="Real-Time Events" icon="signal">
-    CloudEvents-spec webhooks fire on every signup, purchase, and commission.
+    CloudEvents-style webhooks fire for new contacts, signups, purchases, and commissions.
   </Card>
   <Card title="Role-Based Access" icon="shield">
-    Granular permissions for program admins, users, promoters, and members.
+    Separate roles for program users (super admin, admin, editor, viewer) and promoter members (admin, editor, viewer).
   </Card>
   <Card title="Referral Tracking" icon="link">
     Track signups and purchases attributed to individual referral links.
   </Card>
   <Card title="Analytics & Reports" icon="chart-bar">
-    Program and promoter analytics with CSV export for commissions.
+    Program and promoter analytics, with CSV reports.
   </Card>
 </CardGroup>
 
@@ -48,15 +48,15 @@ Cliq is an open-source, self-hosted affiliate and referral management platform b
 
 <Steps>
   <Step title="Deploy with Docker Compose">
-    Pull the compose file, configure your `.env`, and run `docker compose up -d`. Cliq needs PostgreSQL and Redis.
+    Download the compose file, set `JWT_SECRET` and `JWT_EXPIRES_IN` in `.env`, and run `docker compose up -d`. The compose file also starts PostgreSQL and Redis.
   </Step>
   <Step title="Create your first program">
-    Sign up as a user, then call `POST /programs` to create an affiliate program with a name, slug, and visibility.
+    Create the super admin account at `/admin/setup`, then create a program in the admin portal or with `POST /api/programs`.
   </Step>
   <Step title="Add promoters">
-    Invite promoters to your program. Each promoter gets a unique referral link to share with their audience.
+    Create promoters and register them for your program, or let them sign up in the promoter portal. Then create a referral link for each promoter.
   </Step>
   <Step title="Track conversions">
-    Send `POST /signups` and `POST /purchases` from your product whenever a referred user takes an action. Cliq calculates commissions automatically.
+    Send `POST /api/signups` and `POST /api/purchases` from your backend whenever a referred user takes an action. Cliq calculates commissions from the functions you configure.
   </Step>
 </Steps>

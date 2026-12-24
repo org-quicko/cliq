@@ -1,10 +1,10 @@
 ---
 title: "Get Member — Retrieve a Member Profile by ID"
 sidebarTitle: "Get Member"
-description: "Retrieve the full profile of a specific member within a Cliq program using their member ID. Requires a valid Bearer token with read permission."
+description: "Retrieve the full profile of a specific member within a Cliq program using their member ID. Requires a member's Bearer token or a program API key."
 ---
 
-The Get Member endpoint fetches the profile of a specific member within a program, identified by their `member_id`. Members are users who belong to a promoter's team and participate in the affiliate program through the promoter portal. A valid Bearer token with read permission on the `Member` resource is required to call this endpoint.
+The Get Member endpoint fetches the profile of a specific member within a program, identified by their `member_id`. Members are users who belong to a promoter's team and participate in the affiliate program through the promoter portal. Read permission on the `Member` resource is required to call this endpoint.
 
 ## Endpoint
 
@@ -15,7 +15,7 @@ GET /api/programs/:program_id/members/:member_id
 ## Authentication
 
 <Warning>
-  This endpoint requires authentication. Include a valid Bearer token in the `Authorization` header.
+  This endpoint requires authentication. Use a member's Bearer token (the member must share an active promoter with the target) or a program API key (`x-api-key` and `x-api-secret` headers). User tokens and promoter API keys are refused.
 </Warning>
 
 ## Path Parameters
@@ -30,14 +30,18 @@ GET /api/programs/:program_id/members/:member_id
 
 ## Response
 
+<ResponseField name="code" type="number">
+  The HTTP status code of the response. Example: `200`
+</ResponseField>
+
 <ResponseField name="message" type="string">
   A human-readable confirmation message. Example: `"Successfully fetched member."`
 </ResponseField>
 
-<ResponseField name="result" type="object">
+<ResponseField name="data" type="object">
   The member profile object.
 
-  <Expandable title="result fields">
+  <Expandable title="data fields">
     <ResponseField name="member_id" type="string (UUID)">
       The unique identifier of the member.
     </ResponseField>
@@ -54,7 +58,7 @@ GET /api/programs/:program_id/members/:member_id
       The member's role within their promoter team. One of: `admin`, `editor`, `viewer`.
     </ResponseField>
     <ResponseField name="status" type="string">
-      The member's account status. One of: `active`, `inactive`.
+      The member's status in the promoter team. One of: `active`, `inactive`.
     </ResponseField>
     <ResponseField name="created_at" type="string (ISO 8601)">
       Timestamp when the member account was created.
@@ -76,8 +80,9 @@ curl -X GET https://your-cliq-instance.com/api/programs/prog-1234-abcd-5678-efgh
 
 ```json
 {
+  "code": 200,
   "message": "Successfully fetched member.",
-  "result": {
+  "data": {
     "member_id": "mem-9abc-def0-1234-5678",
     "email": "alice.johnson@example.com",
     "first_name": "Alice",
@@ -92,9 +97,9 @@ curl -X GET https://your-cliq-instance.com/api/programs/prog-1234-abcd-5678-efgh
 
 ## Status Codes
 
-| Status Code | Description                                                    |
-|-------------|----------------------------------------------------------------|
-| `200`       | OK — member data returned successfully.                        |
-| `401`       | Unauthorized — missing or invalid Bearer token.                |
-| `403`       | Forbidden — caller does not have read access to this member.   |
-| `404`       | Not Found — no member exists with the given `member_id` in the specified program. |
+| Status Code | Description |
+|-------------|-------------|
+| `200` | OK — member data returned successfully. |
+| `401` | Unauthorized — missing or invalid credentials. |
+| `403` | Forbidden — `"Forbidden resource"`. The caller may not read this member. |
+| `404` | Not Found — no member exists with the given `member_id`, or the member belongs to no promoter. |

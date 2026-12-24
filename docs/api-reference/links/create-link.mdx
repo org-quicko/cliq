@@ -15,7 +15,7 @@ POST /api/programs/:program_id/promoters/:promoter_id/links
 ## Authentication
 
 <Note>
-  A valid **Bearer Token** is required. Include it in every request as `Authorization: Bearer <token>`.
+  Send a **Bearer Token** (`Authorization: Bearer <token>`) or an **API key** (`x-api-key` and `x-api-secret`). Allowed callers: program admins and editors, admins and editors of this promoter, and program API keys. Promoter API keys cannot create links.
 </Note>
 
 ## Request
@@ -37,7 +37,7 @@ POST /api/programs/:program_id/promoters/:promoter_id/links
 </ParamField>
 
 <ParamField body="ref_val" type="string" required>
-  The referral code embedded in this link. This value is passed as the `ref_val` parameter in conversion events (`POST /api/signups`, `POST /api/purchases`) to attribute the conversion to this promoter. Must be unique within the program.
+  The referral code embedded in this link. This value is passed as the `ref_val` parameter in conversion events (`POST /api/signups`, `POST /api/purchases`) to attribute the conversion to this promoter. Must be unique within the program, including archived links.
 </ParamField>
 
 <ParamField body="status" type="string">
@@ -48,29 +48,26 @@ POST /api/programs/:program_id/promoters/:promoter_id/links
 
 A successful request returns HTTP `201 Created`.
 
+<ResponseField name="code" type="number">
+  HTTP status code of the response (`201`).
+</ResponseField>
+
 <ResponseField name="message" type="string">
   `"Successfully created link."`
 </ResponseField>
 
-<ResponseField name="result" type="object">
-  <Expandable title="result">
-    <ResponseField name="link_id" type="string (uuid)">
-      Unique identifier for the newly created link.
+<ResponseField name="data" type="object">
+  A promoter workbook. The new link is the only row of the `link_analytics_table` table, in the sheet named `link_analytics_sheet`. Find the sheet by name; the workbook also contains other, empty sheets.
+
+  <Expandable title="data">
+    <ResponseField name="header" type="array of strings">
+      `["link_id", "link_name", "ref_val", "promoter_id", "signups", "purchases", "commission", "created_at", "program_website"]`
     </ResponseField>
-    <ResponseField name="name" type="string">
-      Display name of the link.
+    <ResponseField name="rows" type="array of arrays">
+      Values in `header` order. `signups`, `purchases` and `commission` are `0` for a new link. The row has no value for `program_website`; the website is in the table's `metadata.website`.
     </ResponseField>
-    <ResponseField name="ref_val" type="string">
-      The referral code used to attribute conversions to this link.
-    </ResponseField>
-    <ResponseField name="status" type="string">
-      Current status of the link. One of `active` | `archived`.
-    </ResponseField>
-    <ResponseField name="created_at" type="string (ISO 8601)">
-      Timestamp when the link was created.
-    </ResponseField>
-    <ResponseField name="updated_at" type="string (ISO 8601)">
-      Timestamp when the link was last updated.
+    <ResponseField name="metadata" type="object">
+      `website`, `programId` and `count`.
     </ResponseField>
   </Expandable>
 </ResponseField>
@@ -93,7 +90,7 @@ curl -X POST https://your-cliq-instance.com/api/programs/a1b2c3d4-0000-0000-0000
 | Code | Meaning |
 |---|---|
 | `201 Created` | Link was successfully created. |
-| `400 Bad Request` | Validation failed — check that `name` and `ref_val` are present and `status` is a valid enum value. |
-| `401 Unauthorized` | Missing or invalid Bearer Token. |
+| `400 Bad Request` | Validation failed — check that `name` and `ref_val` are present and `status` is a valid enum value. The promoter is not part of the program or has not accepted its terms and conditions. |
+| `401 Unauthorized` | Missing or invalid credentials. |
 | `403 Forbidden` | Authenticated caller lacks permission to create links for this promoter. |
 | `409 Conflict` | A link with the same `ref_val` already exists within this program. |

@@ -14,7 +14,7 @@ GET /api/programs/:program_id/functions
 
 ## Authentication
 
-All requests require a Bearer token in the `Authorization` header.
+All requests require a program user Bearer token in the `Authorization` header. Any role in the program can read. API keys cannot manage or read functions.
 
 ```text
 Authorization: Bearer <your_token>
@@ -50,12 +50,16 @@ Authorization: Bearer <your_token>
 
 ## Response
 
+<ResponseField name="code" type="number">
+  HTTP status code of the response (`200`).
+</ResponseField>
+
 <ResponseField name="message" type="string">
   Confirmation message — `"Successfully fetched all functions."`
 </ResponseField>
 
-<ResponseField name="result" type="array">
-  Array of function objects matching the query filters.
+<ResponseField name="data" type="object">
+  A paginated list: `items` (array of functions), `count` (total matches, omitted when `0`), `skip` and `take`. In `switch_circle` items, `effect.target_circle_name` contains the target circle's name.
 
   <Expandable title="Each function object">
     <ResponseField name="function_id" type="string">
@@ -105,27 +109,33 @@ curl -X GET "https://your-cliq-instance.com/api/programs/prog_abc123/functions?t
 
 ```json
 {
+  "code": 200,
   "message": "Successfully fetched all functions.",
-  "result": [
-    {
-      "function_id": "fn_uuid_here",
-      "name": "Flat $20 on purchase",
-      "trigger": "purchase",
-      "effect_type": "generate_commission",
-      "status": "active",
-      "effect": {
-        "commission": {
-          "commission_type": "fixed",
-          "commission_value": 20
-        }
-      },
-      "conditions": [],
-      "circle_id": "circle_uuid_here",
-      "circle_name": "Default",
-      "created_at": "2024-01-15T10:00:00.000Z",
-      "updated_at": "2024-01-15T10:00:00.000Z"
-    }
-  ]
+  "data": {
+    "items": [
+      {
+        "function_id": "fn_uuid_here",
+        "name": "Flat $20 on purchase",
+        "trigger": "purchase",
+        "effect_type": "generate_commission",
+        "status": "active",
+        "effect": {
+          "commission": {
+            "commission_type": "fixed",
+            "commission_value": 20
+          }
+        },
+        "conditions": [],
+        "circle_id": "circle_uuid_here",
+        "circle_name": "Default",
+        "created_at": "2024-01-15T10:00:00.000Z",
+        "updated_at": "2024-01-15T10:00:00.000Z"
+      }
+    ],
+    "count": 1,
+    "skip": 0,
+    "take": 20
+  }
 }
 ```
 
@@ -134,5 +144,6 @@ curl -X GET "https://your-cliq-instance.com/api/programs/prog_abc123/functions?t
 | Status | Description |
 |--------|-------------|
 | `200 OK` | Functions fetched successfully. |
+| `400 Bad Request` | The request used a promoter member token. |
 | `401 Unauthorized` | Missing or invalid Bearer token. |
 | `403 Forbidden` | Token does not have permission to list functions in this program. |

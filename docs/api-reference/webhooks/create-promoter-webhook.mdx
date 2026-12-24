@@ -1,0 +1,131 @@
+---
+title: "Create a Promoter Webhook | Cliq API Reference"
+sidebarTitle: "Create Promoter Webhook"
+description: "Register a webhook endpoint for one promoter in a program and receive signed events for that promoter's activity."
+---
+
+Promoter webhooks deliver events for one promoter's activity in a program. See [Events](/events/overview) for payloads and signature verification.
+
+## Endpoint
+
+```text
+POST /api/programs/:program_id/promoters/:promoter_id/webhooks
+```
+
+## Authentication
+
+Send a promoter member Bearer token in the `Authorization` header, or a promoter API key in the `x-api-key` and `x-api-secret` headers. Allowed callers: admins and editors of this promoter, and this promoter's API key. Program users and program API keys are rejected with `403`.
+
+## Path Parameters
+
+<ParamField path="program_id" type="string" required>
+  The UUID of the program.
+</ParamField>
+
+<ParamField path="promoter_id" type="string" required>
+  The UUID of the promoter.
+</ParamField>
+
+## Request Body
+
+<ParamField body="url" type="string" required>
+  The URL Cliq POSTs event payloads to.
+</ParamField>
+
+<ParamField body="secret" type="string" required>
+  A secret string used to sign the payloads.
+</ParamField>
+
+<ParamField body="events" type="array" required>
+  Event names to subscribe to. At least one is required. Use the short names. The full `in.org.quicko.cliq.*` type is accepted but never matches. Each event can belong to only one webhook per promoter.
+
+  | Event | Description |
+  |-------|-------------|
+  | `signup.created` | A signup was attributed to this promoter. |
+  | `purchase.created` | A purchase was attributed to this promoter. |
+  | `commission.created` | A commission was generated for this promoter. |
+
+  `contact.created` is not sent to promoter webhooks.
+</ParamField>
+
+## Response
+
+<ResponseField name="code" type="number">
+  HTTP status code of the response (`201`).
+</ResponseField>
+
+<ResponseField name="message" type="string">
+  `"Successfully created webhook for Promoter {promoter_id} in Program {program_id}"`
+</ResponseField>
+
+<ResponseField name="data" type="object">
+  The webhook object.
+
+  <Expandable title="data fields">
+    <ResponseField name="webhook_id" type="string">
+      UUID of the webhook.
+    </ResponseField>
+    <ResponseField name="program_id" type="string">
+      UUID of the program.
+    </ResponseField>
+    <ResponseField name="promoter_id" type="string">
+      UUID of the promoter.
+    </ResponseField>
+    <ResponseField name="secret" type="string">
+      The signing secret, in plain text.
+    </ResponseField>
+    <ResponseField name="url" type="string">
+      The registered endpoint URL.
+    </ResponseField>
+    <ResponseField name="events" type="array">
+      Subscribed event names.
+    </ResponseField>
+    <ResponseField name="created_at" type="string">
+      ISO 8601 creation timestamp.
+    </ResponseField>
+    <ResponseField name="updated_at" type="string">
+      ISO 8601 last-updated timestamp.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Example
+
+```bash
+curl -X POST https://your-cliq-instance.com/api/programs/prog_abc123/promoters/promo_uuid_here/webhooks \
+  -H "Authorization: Bearer <your_token>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "url": "https://yourapp.com/webhooks/cliq",
+    "secret": "whsec_a8f3b2c1d0e9...",
+    "events": ["signup.created", "commission.created"]
+  }'
+```
+
+### Example Response
+
+```json
+{
+  "code": 201,
+  "message": "Successfully created webhook for Promoter promo_uuid_here in Program prog_abc123",
+  "data": {
+    "webhook_id": "wh_uuid_here",
+    "program_id": "prog_abc123",
+    "promoter_id": "promo_uuid_here",
+    "secret": "whsec_a8f3b2c1d0e9...",
+    "url": "https://yourapp.com/webhooks/cliq",
+    "events": ["signup.created", "commission.created"],
+    "created_at": "2024-01-15T10:00:00.000Z",
+    "updated_at": "2024-01-15T10:00:00.000Z"
+  }
+}
+```
+
+## Status Codes
+
+| Status | Description |
+|--------|-------------|
+| `201 Created` | Webhook registered. |
+| `400 Bad Request` | Validation error, or an event already belongs to another webhook of this promoter. |
+| `401 Unauthorized` | Missing or invalid credentials. |
+| `403 Forbidden` | The caller is not allowed to access this promoter's webhooks. |

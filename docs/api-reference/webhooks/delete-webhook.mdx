@@ -18,7 +18,7 @@ DELETE /api/programs/:program_id/webhooks/:webhook_id
 
 ## Authentication
 
-All requests require a Bearer token in the `Authorization` header.
+Send a program user Bearer token in the `Authorization` header, or a program API key in the `x-api-key` and `x-api-secret` headers. Program users need the admin or editor role. Promoter API keys and promoter member tokens are rejected.
 
 ```bash
 Authorization: Bearer <your_token>
@@ -36,9 +36,15 @@ Authorization: Bearer <your_token>
 
 ## Response
 
+<ResponseField name="code" type="number">
+  HTTP status code of the response (`200`).
+</ResponseField>
+
 <ResponseField name="message" type="string">
   Confirmation message — `"Successfully deleted webhook {webhook_id} for Program {program_id}"`
 </ResponseField>
+
+The response has no `data` field.
 
 ## Example
 
@@ -51,6 +57,7 @@ curl -X DELETE https://your-cliq-instance.com/api/programs/prog_abc123/webhooks/
 
 ```json
 {
+  "code": 200,
   "message": "Successfully deleted webhook wh_uuid_here for Program prog_abc123"
 }
 ```
@@ -60,6 +67,6 @@ curl -X DELETE https://your-cliq-instance.com/api/programs/prog_abc123/webhooks/
 | Status | Description |
 |--------|-------------|
 | `200 OK` | Webhook deleted successfully. |
-| `401 Unauthorized` | Missing or invalid Bearer token. |
+| `400 Bad Request` | No webhook with this ID exists in the program. |
+| `401 Unauthorized` | Missing or invalid credentials. |
 | `403 Forbidden` | Token does not have permission to delete this webhook. |
-| `404 Not Found` | No webhook found with the given ID in this program. |

@@ -1,10 +1,10 @@
 ---
 title: "Delete a Promoter API Key | Cliq API Reference"
 sidebarTitle: "Delete Promoter Key"
-description: "Permanently revoke an API key scoped to a promoter. Conversion requests using this key will fail immediately. Generate a new key to replace it."
+description: "Permanently revoke an API key scoped to a promoter. Requests using this key will fail immediately. Generate a new key to replace it."
 ---
 
-Revokes and permanently deletes an API key associated with a specific promoter. Once deleted, any conversion requests (`POST /signups` or `POST /purchases`) that use the revoked credentials will fail immediately. Use this to rotate a promoter's credentials or disable access for a compromised key.
+Revokes and permanently deletes an API key associated with a specific promoter. Once deleted, any requests that use the revoked credentials fail with `401`. Use this to rotate a promoter's credentials or disable access for a compromised key.
 
 <Warning>
   Deleting an API key is **irreversible** and takes effect immediately. Ensure the promoter's application has been updated with replacement credentials before deleting the old key.
@@ -18,10 +18,13 @@ DELETE /api/programs/:program_id/promoters/:promoter_id/api-keys/:api_key_id
 
 ## Authentication
 
-All requests require a Bearer token in the `Authorization` header.
+Use the Bearer token of an `admin` member of the promoter or of a program `admin` / `super_admin`, or the program API key or this promoter's own API key.
 
 ```bash
 Authorization: Bearer <your_token>
+# or
+x-api-key: <api_key>
+x-api-secret: <api_secret>
 ```
 
 ## Path Parameters
@@ -40,6 +43,10 @@ Authorization: Bearer <your_token>
 
 ## Response
 
+<ResponseField name="code" type="number">
+  The HTTP status code of the response. Example: `200`
+</ResponseField>
+
 <ResponseField name="message" type="string">
   Confirmation message — `"Successfully deleted promoter api key."`
 </ResponseField>
@@ -55,6 +62,7 @@ curl -X DELETE https://your-cliq-instance.com/api/programs/prog_abc123/promoters
 
 ```json
 {
+  "code": 200,
   "message": "Successfully deleted promoter api key."
 }
 ```
@@ -64,7 +72,6 @@ curl -X DELETE https://your-cliq-instance.com/api/programs/prog_abc123/promoters
 | Status | Description |
 |--------|-------------|
 | `200 OK` | API key deleted successfully. |
-| `400 Bad Request` | Invalid program, promoter, or key ID. |
-| `401 Unauthorized` | Missing or invalid Bearer token. |
-| `403 Forbidden` | Token does not have permission to delete this API key. |
-| `404 Not Found` | No API key found with the given ID for this promoter. |
+| `400 Bad Request` | No key with this ID exists for this promoter. |
+| `401 Unauthorized` | Missing or invalid Bearer token or API key. |
+| `403 Forbidden` | The caller does not have permission to delete this key. |

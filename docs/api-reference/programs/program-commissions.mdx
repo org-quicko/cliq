@@ -1,10 +1,10 @@
 ---
 title: "List Program Commissions — Cliq API Reference"
 sidebarTitle: "Commissions"
-description: "GET /api/programs/:program_id/commissions — Retrieve paginated commissions for an affiliate program, filtered by conversion type. Requires Bearer Token."
+description: "GET /api/programs/:program_id/commissions — Retrieve the commissions for an affiliate program, filtered by conversion type. Requires Bearer Token."
 ---
 
-Retrieve all commissions earned within a specific affiliate program. Optionally filter by conversion type — `signup` for sign-up commissions or `purchase` for purchase-based commissions. Results are paginated.
+Retrieve all commissions earned within a specific affiliate program. Optionally filter by conversion type — `signup` for sign-up commissions or `purchase` for purchase-based commissions.
 
 ## Method and Path
 
@@ -15,7 +15,7 @@ GET /api/programs/:program_id/commissions
 ## Authentication
 
 <Note>
-  A valid **Bearer Token** is required. Include it as `Authorization: Bearer <token>`.
+  One of: a **Bearer Token** of a user who belongs to the program, or a program **API key** (`x-api-key` and `x-api-secret` headers). Member tokens and promoter API keys receive `403 Forbidden`.
 </Note>
 
 ## Request
@@ -31,57 +31,44 @@ GET /api/programs/:program_id/commissions
 <ParamField query="conversion_type" type="string">
   Filter commissions by the event type that triggered them.
 
-  Accepted values: `signup` | `purchase`
+  Accepted values: `signup` | `purchase`. Any other value returns an empty array.
 
   When omitted, commissions of all types are returned.
 </ParamField>
 
-<ParamField query="skip" type="number" default="0">
-  Number of records to skip. Use with `take` for pagination.
-</ParamField>
-
-<ParamField query="take" type="number" default="10">
-  Maximum number of commission records to return per page.
-</ParamField>
+<Warning>
+  `skip` and `take` are accepted, but they are applied to the program lookup rather than to the records: every record is returned whatever `take` is, and a `skip` above `0` returns `404 Not Found`.
+</Warning>
 
 ## Response
 
 A successful request returns HTTP `200 OK`.
 
+<ResponseField name="code" type="number">
+  HTTP status code of the response (`200`).
+</ResponseField>
+
 <ResponseField name="message" type="string">
   `"Successfully fetched all commissions of program."`
 </ResponseField>
 
-<ResponseField name="result" type="object">
-  <Expandable title="result">
-    <ResponseField name="items" type="array">
-      Array of commission objects.
-      <Expandable title="commission object">
-        <ResponseField name="commission_id" type="string (uuid)">
-          Unique identifier for the commission record.
-        </ResponseField>
-        <ResponseField name="program_id" type="string (uuid)">
-          Program the commission belongs to.
-        </ResponseField>
-        <ResponseField name="promoter_id" type="string (uuid)">
-          Promoter who earned this commission.
-        </ResponseField>
-        <ResponseField name="conversion_type" type="string">
-          `signup` or `purchase` — the event that generated this commission.
-        </ResponseField>
-        <ResponseField name="amount" type="number">
-          Commission value in the program's configured currency.
-        </ResponseField>
-        <ResponseField name="status" type="string">
-          Commission status (e.g. `active` or `inactive`).
-        </ResponseField>
-        <ResponseField name="created_at" type="string (ISO 8601)">
-          Timestamp when the commission was recorded.
-        </ResponseField>
-      </Expandable>
+<ResponseField name="data" type="array">
+  Array of commissions. There is no `items`/`count` wrapper.
+  <Expandable title="commission object">
+    <ResponseField name="commission_id" type="string (uuid)">
+      Unique identifier for the commission.
     </ResponseField>
-    <ResponseField name="count" type="number">
-      Total number of matching commissions (before pagination).
+    <ResponseField name="conversion_type" type="string">
+      `signup` or `purchase`.
+    </ResponseField>
+    <ResponseField name="amount" type="number">
+      Commission value in the program's currency.
+    </ResponseField>
+    <ResponseField name="created_at" type="string (ISO 8601)">
+      When the record was created.
+    </ResponseField>
+    <ResponseField name="updated_at" type="string (ISO 8601)">
+      When the record was last updated.
     </ResponseField>
   </Expandable>
 </ResponseField>
@@ -90,19 +77,19 @@ A successful request returns HTTP `200 OK`.
 
 ```bash
 # All commissions for a program
-curl -X GET "https://your-cliq-instance.com/api/programs/$PROGRAM_ID/commissions?skip=0&take=10" \
+curl -X GET "https://your-cliq-instance.com/api/programs/$PROGRAM_ID/commissions" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
 ```bash
 # Only purchase commissions
-curl -X GET "https://your-cliq-instance.com/api/programs/$PROGRAM_ID/commissions?conversion_type=purchase&take=20" \
+curl -X GET "https://your-cliq-instance.com/api/programs/$PROGRAM_ID/commissions?conversion_type=purchase" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
 ```bash
 # Only signup commissions
-curl -X GET "https://your-cliq-instance.com/api/programs/$PROGRAM_ID/commissions?conversion_type=signup&take=20" \
+curl -X GET "https://your-cliq-instance.com/api/programs/$PROGRAM_ID/commissions?conversion_type=signup" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
@@ -111,7 +98,6 @@ curl -X GET "https://your-cliq-instance.com/api/programs/$PROGRAM_ID/commissions
 | Code | Meaning |
 |---|---|
 | `200 OK` | Commissions returned successfully. |
-| `400 Bad Request` | Invalid value supplied for `conversion_type`. |
-| `401 Unauthorized` | Missing or invalid Bearer Token. |
-| `403 Forbidden` | Authenticated user lacks read permission for this program. |
-| `404 Not Found` | No program found with the given `program_id`. |
+| `401 Unauthorized` | Missing or invalid credentials. |
+| `403 Forbidden` | The caller does not belong to this program. |
+| `404 Not Found` | `skip` is above `0`. |

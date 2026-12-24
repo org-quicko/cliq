@@ -1,0 +1,71 @@
+---
+title: "Member Exists — Check an Email in a Program"
+sidebarTitle: "Member Exists"
+description: "Check whether an email belongs to an active member of a promoter in a Cliq program. No authentication required."
+---
+
+The Member Exists endpoint returns `true` when the email belongs to a member whose membership is active in an active promoter of the program. A member account without such a membership returns `false`.
+
+## Endpoint
+
+```bash
+POST /api/programs/:program_id/members/exists
+```
+
+## Authentication
+
+<Note>
+  This endpoint is **public**. No authentication token is required.
+</Note>
+
+## Path Parameters
+
+<ParamField path="program_id" type="string (UUID)" required>
+  The unique identifier of the program.
+</ParamField>
+
+## Request Body
+
+<ParamField body="email" type="string" required>
+  The email address to check. It is matched exactly, so send it in lowercase.
+</ParamField>
+
+## Response
+
+<ResponseField name="code" type="number">
+  The HTTP status code of the response. Example: `201`
+</ResponseField>
+
+<ResponseField name="message" type="string">
+  Confirmation message — `"Successfully checked member existence in program."`
+</ResponseField>
+
+<ResponseField name="data" type="boolean">
+  Whether an active member with this email exists.
+</ResponseField>
+
+## Example Request
+
+```bash
+curl -X POST https://your-cliq-instance.com/api/programs/b2c3d4e5-f6a7-8901-bcde-f12345678901/members/exists \
+  -H "Content-Type: application/json" \
+  -d '{ "email": "alice.johnson@example.com" }'
+```
+
+## Example Response
+
+```json
+{
+  "code": 201,
+  "message": "Successfully checked member existence in program.",
+  "data": true
+}
+```
+
+## Status Codes
+
+| Status Code | Description |
+|-------------|-------------|
+| `201` | Created — check completed. |
+| `400` | Bad Request — missing or invalid `email`, or an unknown property. |
+| `500` | Internal Server Error — malformed `program_id`. |

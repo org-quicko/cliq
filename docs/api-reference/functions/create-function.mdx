@@ -4,7 +4,9 @@ sidebarTitle: "Create Function"
 description: "Create a commission function for a program. Define a trigger, effect type, and effect configuration to generate commissions or switch circles on events."
 ---
 
-Functions are the commission engine of Cliq. When you create a function, you define a trigger (either `signup` or `purchase`), an effect type (`generate_commission` or `switch_circle`), and the specific effect configuration that determines what happens when the trigger fires. Optionally you can attach conditions and scope the function to a specific circle.
+Functions are the commission engine of Cliq. When you create a function, you define a trigger (either `signup` or `purchase`), an effect type (`generate_commission` or `switch_circle`), and the specific effect configuration that determines what happens when the trigger fires. Each function belongs to one circle and only applies to promoters in that circle. You can also attach conditions.
+
+When an event arrives, Cliq runs every active function that matches. It runs all `generate_commission` functions first, then `switch_circle` functions.
 
 ## Endpoint
 
@@ -14,7 +16,7 @@ POST /api/programs/:program_id/functions
 
 ## Authentication
 
-All requests require a Bearer token in the `Authorization` header.
+All requests require a program user Bearer token in the `Authorization` header. The user needs the admin or editor role in the program. API keys cannot manage or read functions.
 
 ```text
 Authorization: Bearer <your_token>
@@ -41,7 +43,7 @@ Authorization: Bearer <your_token>
 <ParamField body="effect_type" type="string" required>
   Determines the kind of effect applied when the trigger fires. One of:
   - `generate_commission` — creates a commission for the referring promoter
-  - `switch_circle` — moves the promoter to a different circle
+  - `switch_circle` — moves the promoter from the function's circle to another circle
 </ParamField>
 
 <ParamField body="status" type="string">
@@ -69,7 +71,7 @@ Authorization: Bearer <your_token>
           Set to `percentage`.
         </ParamField>
         <ParamField body="effect.commission.commission_value" type="number" required>
-          Percentage of the purchase amount to award as commission. Must be between `0.01` and `100`.
+          Percentage of the purchase amount to award as commission. Must be between `0.01` and `100`. A `signup` event has no amount, so a percentage commission on `signup` is `0`.
         </ParamField>
       </Expandable>
     </ParamField>
@@ -77,7 +79,7 @@ Authorization: Bearer <your_token>
 
   <Expandable title="When effect_type is switch_circle">
     <ParamField body="effect.target_circle_id" type="string" required>
-      UUID of the circle the promoter should be moved into when the trigger fires.
+      UUID of the circle the promoter should be moved into when the trigger fires. The circle must belong to the program.
     </ParamField>
     <ParamField body="effect.target_circle_name" type="string">
       Display name of the target circle. Optional.
@@ -88,29 +90,36 @@ Authorization: Bearer <your_token>
 <ParamField body="conditions" type="array">
   An optional array of condition objects that must all be satisfied for the function to fire. If omitted, the function fires on every matching trigger event.
 
-  Each condition object has a `condition` field with the following shape:
+  Each array item has a `condition` object, for example `{ "condition": { "parameter": "revenue", "operator": "greater_than", "value": 100 } }`.
 
-  | Field | Type | Description |
-  |-------|------|-------------|
-  | `parameter` | string | One of `revenue`, `no. of signups`, `no. of purchases`, `item_id` |
-  | `operator` | string | One of `greater_than_or_equal_to`, `less_than_or_equal_to`, `greater_than`, `less_than`, `equals`, `contains` |
-  | `value` | string or number | The threshold value to compare against |
+  | Parameter | Compared value | Operators | `value` type |
+  |-----------|----------------|-----------|--------------|
+  | `revenue` | The promoter's total revenue | `equals`, `greater_than`, `greater_than_or_equal_to`, `less_than`, `less_than_or_equal_to` | number, ≥ `1` |
+  | `no. of signups` | The promoter's total signups | same as above | number, ≥ `1` |
+  | `no. of purchases` | The promoter's total purchases | same as above | number, ≥ `1` |
+  | `item_id` | The purchase's `item_id` | `equals`, `contains` | string |
+
+  For `item_id` with `contains`, the condition matches when your condition `value` contains the purchase's `item_id`. Use `item_id` conditions only with the `purchase` trigger.
 </ParamField>
 
 <ParamField body="circle_id" type="string">
-  UUID of the circle this function applies to. Defaults to the program's default circle when omitted.
+  UUID of the circle this function applies to. Always send it. The DTO marks it optional, but when you omit it the API does not reliably choose the program's default circle.
 </ParamField>
 
 ## Response
+
+<ResponseField name="code" type="number">
+  HTTP status code of the response (`201`).
+</ResponseField>
 
 <ResponseField name="message" type="string">
   Confirmation message — `"Successfully created function."`
 </ResponseField>
 
-<ResponseField name="result" type="object">
+<ResponseField name="data" type="object">
   The newly created function object.
 
-  <Expandable title="result fields">
+  <Expandable title="data fields">
     <ResponseField name="function_id" type="string">
       UUID of the created function.
     </ResponseField>
@@ -127,10 +136,10 @@ Authorization: Bearer <your_token>
       Current status: `active` or `inactive`.
     </ResponseField>
     <ResponseField name="effect" type="object">
-      The effect configuration as stored.
+      The effect configuration.
     </ResponseField>
     <ResponseField name="conditions" type="array">
-      List of condition objects attached to this function, if any.
+      Condition objects, each as `{ "condition_id", "condition": { "parameter", "operator", "value" } }`.
     </ResponseField>
     <ResponseField name="circle_id" type="string">
       UUID of the circle this function is scoped to.
@@ -160,6 +169,7 @@ curl -X POST https://your-cliq-instance.com/api/programs/prog_abc123/functions \
     "trigger": "purchase",
     "effect_type": "generate_commission",
     "status": "active",
+    "circle_id": "circle_uuid_here",
     "effect": {
       "commission": {
         "commission_type": "fixed",
@@ -169,7 +179,7 @@ curl -X POST https://your-cliq-instance.com/api/programs/prog_abc123/functions \
   }'
 ```
 
-### Create a percentage-commission function on signup
+### Create a percentage-commission function on purchase
 
 ```bash
 curl -X POST https://your-cliq-instance.com/api/programs/prog_abc123/functions \
@@ -177,8 +187,9 @@ curl -X POST https://your-cliq-instance.com/api/programs/prog_abc123/functions \
   -H "Content-Type: application/json" \
   -d '{
     "name": "10% referral commission",
-    "trigger": "signup",
+    "trigger": "purchase",
     "effect_type": "generate_commission",
+    "circle_id": "circle_uuid_here",
     "effect": {
       "commission": {
         "commission_type": "percentage",
@@ -198,8 +209,9 @@ curl -X POST https://your-cliq-instance.com/api/programs/prog_abc123/functions \
     "name": "Upgrade to Gold on first purchase",
     "trigger": "purchase",
     "effect_type": "switch_circle",
+    "circle_id": "circle_uuid_here",
     "effect": {
-      "target_circle_id": "circle_uuid_here"
+      "target_circle_id": "target_circle_uuid_here"
     }
   }'
 ```
@@ -209,6 +221,8 @@ curl -X POST https://your-cliq-instance.com/api/programs/prog_abc123/functions \
 | Status | Description |
 |--------|-------------|
 | `201 Created` | Function was created successfully. |
-| `400 Bad Request` | Validation error — check your request body. |
+| `400 Bad Request` | Validation error — check your request body. A promoter member token also returns `400`. |
 | `401 Unauthorized` | Missing or invalid Bearer token. |
 | `403 Forbidden` | Token does not have permission to create functions in this program. |
+| `404 Not Found` | `circle_id` or `target_circle_id` is not a circle of this program. |
+| `500 Internal Server Error` | A value inside `effect` or `conditions` is invalid. The API currently returns `500` instead of `400` for these. |

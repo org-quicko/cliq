@@ -4,7 +4,7 @@ sidebarTitle: "Delete Circle"
 description: "DELETE /api/programs/:program_id/circles/:circle_id — Permanently remove a promoter segment (circle) from a program in Cliq."
 ---
 
-Use this endpoint to permanently delete a circle from a program. Once deleted, the circle and all its promoter associations are removed. Promoters that were members of the deleted circle should be reassigned to another circle before deletion to avoid losing their segment context.
+Use this endpoint to permanently delete a circle from a program. You can only delete an empty circle. Remove its promoters, and delete or move the functions scoped to it, before you delete it.
 
 ## Method and Path
 
@@ -15,11 +15,11 @@ DELETE /api/programs/:program_id/circles/:circle_id
 ## Authentication
 
 <Note>
-  A valid **Bearer Token** is required. Include it in every request as `Authorization: Bearer <token>`.
+  Send a program user **Bearer Token** (`Authorization: Bearer <token>`) or a program **API key** (`x-api-key` and `x-api-secret`). Program users need the admin or editor role. Promoter API keys and promoter member tokens are rejected.
 </Note>
 
 <Warning>
-  The default circle created automatically for every program cannot be deleted. Attempting to delete it will return a `400 Bad Request` error.
+  The API does not protect the default circle. Do not delete it: promoters who join the program are added to it, and joining fails when no default circle exists.
 </Warning>
 
 ## Request
@@ -36,11 +36,17 @@ DELETE /api/programs/:program_id/circles/:circle_id
 
 ## Response
 
-A successful request returns HTTP `204 No Content`.
+A successful request returns HTTP `200 OK`. A `circle_id` that does not exist also returns `200 OK`.
+
+<ResponseField name="code" type="number">
+  HTTP status code of the response (`200`).
+</ResponseField>
 
 <ResponseField name="message" type="string">
   `"Successfully deleted circle."`
 </ResponseField>
+
+The response has no `data` field.
 
 ## Example
 
@@ -53,8 +59,7 @@ curl -X DELETE https://your-cliq-instance.com/api/programs/a1b2c3d4-0000-0000-00
 
 | Code | Meaning |
 |---|---|
-| `204 No Content` | Circle was successfully deleted. |
-| `400 Bad Request` | Deletion not allowed — for example, attempting to delete the default circle. |
-| `401 Unauthorized` | Missing or invalid Bearer Token. |
+| `200 OK` | Circle was deleted. |
+| `401 Unauthorized` | Missing or invalid credentials. |
 | `403 Forbidden` | Authenticated caller lacks permission to delete this circle. |
-| `404 Not Found` | No circle exists with the provided `circle_id` in this program. |
+| `500 Internal Server Error` | The circle still has promoters or functions. |

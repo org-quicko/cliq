@@ -14,7 +14,7 @@ PATCH /api/programs/:program_id/functions/:function_id
 
 ## Authentication
 
-All requests require a Bearer token in the `Authorization` header.
+All requests require a program user Bearer token in the `Authorization` header. The user needs the admin or editor role in the program. API keys cannot manage or read functions.
 
 ```text
 Authorization: Bearer <your_token>
@@ -51,7 +51,7 @@ All fields are optional. Only supplied fields are updated.
 </ParamField>
 
 <ParamField body="effect" type="object">
-  New effect configuration. Shape must match the `effect_type` value.
+  New effect configuration. Shape must match the `effect_type` value. You must send `effect_type` in the same request, even when the type does not change. Without it, the API reads `effect` as a `switch_circle` effect.
 
   <Expandable title="When effect_type is generate_commission">
     <ParamField body="effect.commission.commission_type" type="string">
@@ -73,7 +73,7 @@ All fields are optional. Only supplied fields are updated.
 </ParamField>
 
 <ParamField body="conditions" type="array">
-  Replacement conditions array. Providing this replaces all existing conditions.
+  The new set of conditions, in the same shape as [Create Function](/api-reference/functions/create-function). Include `condition_id` on an item to update that condition. Items without it are added. Existing conditions that you leave out are deleted. Send `[]` to remove all conditions, or omit the field to leave them unchanged.
 </ParamField>
 
 <ParamField body="circle_id" type="string">
@@ -82,9 +82,15 @@ All fields are optional. Only supplied fields are updated.
 
 ## Response
 
+<ResponseField name="code" type="number">
+  HTTP status code of the response (`200`).
+</ResponseField>
+
 <ResponseField name="message" type="string">
   Confirmation message — `"Successfully updated function."`
 </ResponseField>
+
+The response has no `data` field.
 
 ## Examples
 
@@ -106,6 +112,7 @@ curl -X PATCH https://your-cliq-instance.com/api/programs/prog_abc123/functions/
   -H "Authorization: Bearer <your_token>" \
   -H "Content-Type: application/json" \
   -d '{
+    "effect_type": "generate_commission",
     "effect": {
       "commission": {
         "commission_type": "percentage",
@@ -119,6 +126,7 @@ curl -X PATCH https://your-cliq-instance.com/api/programs/prog_abc123/functions/
 
 ```json
 {
+  "code": 200,
   "message": "Successfully updated function."
 }
 ```
@@ -128,7 +136,8 @@ curl -X PATCH https://your-cliq-instance.com/api/programs/prog_abc123/functions/
 | Status | Description |
 |--------|-------------|
 | `200 OK` | Function updated successfully. |
-| `400 Bad Request` | Validation error — check your request body. |
+| `400 Bad Request` | Validation error — check your request body. A promoter member token also returns `400`. |
 | `401 Unauthorized` | Missing or invalid Bearer token. |
 | `403 Forbidden` | Token does not have permission to update this function. |
-| `404 Not Found` | No function found with the given ID in this program. |
+| `404 Not Found` | No function found with the given ID in this program, or `target_circle_id` is not a circle of this program. |
+| `500 Internal Server Error` | A value inside `effect` or `conditions` is invalid. The API currently returns `500` instead of `400` for these. |
