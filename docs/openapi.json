@@ -2306,7 +2306,7 @@
                   },
                   "amount": {
                     "type": "number",
-                    "description": "The purchase amount. Must be a non-negative number (≥ 0). Used by percentage-based commission functions to calculate the commission value. Use your standard currency unit (e.g. dollars, not cents)."
+                    "description": "The purchase amount. Must be a non-negative number (≥ 0). Used by percentage-based commission functions to calculate the commission value. Use your standard currency unit (e.g. rupees, not paise)."
                   },
                   "item_id": {
                     "type": "string",
@@ -6961,7 +6961,7 @@
                   },
                   "currency": {
                     "type": "string",
-                    "description": "ISO 4217 currency code used for commissions (e.g. `\"USD\"`, `\"EUR\"`)."
+                    "description": "ISO 4217 currency code used for commissions (e.g. `\"INR\"`, `\"USD\"`)."
                   },
                   "website": {
                     "type": "string",
@@ -6985,7 +6985,7 @@
                   },
                   "time_zone": {
                     "type": "string",
-                    "description": "IANA time zone string used for reporting and date calculations (e.g. `\"America/New_York\"`, `\"UTC\"`)."
+                    "description": "IANA time zone string used for reporting and date calculations (e.g. `\"Asia/Kolkata\"`, `\"UTC\"`)."
                   },
                   "logo_url": {
                     "type": "string",
@@ -7021,11 +7021,11 @@
               },
               "example": {
                 "name": "BrewBox Affiliates",
-                "currency": "USD",
+                "currency": "INR",
                 "website": "https://www.brewbox.example",
                 "visibility": "public",
                 "referral_key_type": "email",
-                "time_zone": "America/New_York",
+                "time_zone": "Asia/Kolkata",
                 "logo_url": "https://www.brewbox.example/logo.png",
                 "theme_color": "#6B4226",
                 "date_format": "MM/DD/YYYY"
@@ -7133,12 +7133,12 @@
                     "website": "https://www.brewbox.example",
                     "visibility": "public",
                     "referral_key_type": "email",
-                    "currency": "USD",
+                    "currency": "INR",
                     "logo_url": "https://www.brewbox.example/logo.png",
                     "terms_and_conditions": "",
                     "theme_color": "#6B4226",
                     "date_format": "MM/DD/YYYY",
-                    "time_zone": "America/New_York",
+                    "time_zone": "Asia/Kolkata",
                     "created_at": "2026-11-30T13:15:59.102Z",
                     "updated_at": "2026-11-30T13:15:59.102Z"
                   }
@@ -7339,12 +7339,12 @@
                         "website": "https://www.pulsefit.app",
                         "visibility": "public",
                         "referral_key_type": "email",
-                        "currency": "USD",
+                        "currency": "INR",
                         "logo_url": null,
                         "terms_and_conditions": "Promoters earn commission on paid subscriptions started through their referral link. Commissions are paid out monthly.",
                         "theme_color": "#2F6F4E",
                         "date_format": "YYYY/MM/DD",
-                        "time_zone": "America/Los_Angeles",
+                        "time_zone": "Asia/Kolkata",
                         "created_at": "2026-11-30T13:15:59.028Z",
                         "updated_at": "2026-11-30T13:15:59.106Z"
                       },
@@ -7362,12 +7362,12 @@
                         "website": "https://www.brewbox.example",
                         "visibility": "public",
                         "referral_key_type": "email",
-                        "currency": "USD",
+                        "currency": "INR",
                         "logo_url": "https://www.brewbox.example/logo.png",
                         "terms_and_conditions": "",
                         "theme_color": "#6B4226",
                         "date_format": "MM/DD/YYYY",
-                        "time_zone": "America/New_York",
+                        "time_zone": "Asia/Kolkata",
                         "created_at": "2026-11-30T13:15:59.102Z",
                         "updated_at": "2026-11-30T13:15:59.102Z"
                       },
@@ -7637,7 +7637,7 @@
                         },
                         "time_zone": {
                           "type": "string",
-                          "description": "IANA time zone string (e.g. `America/New_York`)."
+                          "description": "IANA time zone string (e.g. `Asia/Kolkata`)."
                         },
                         "created_at": {
                           "type": "string",
@@ -7662,12 +7662,12 @@
                     "website": "https://www.pulsefit.app",
                     "visibility": "public",
                     "referral_key_type": "email",
-                    "currency": "USD",
+                    "currency": "INR",
                     "logo_url": null,
                     "terms_and_conditions": "Promoters earn commission on paid subscriptions started through their referral link. Commissions are paid out monthly.",
                     "theme_color": "#2F6F4E",
                     "date_format": "YYYY/MM/DD",
-                    "time_zone": "America/Los_Angeles",
+                    "time_zone": "Asia/Kolkata",
                     "created_at": "2026-11-30T13:15:59.028Z",
                     "updated_at": "2026-11-30T13:15:59.106Z"
                   }
@@ -7779,7 +7779,7 @@
                   },
                   "time_zone": {
                     "type": "string",
-                    "description": "Updated IANA time zone string (e.g. `\"Europe/London\"`)."
+                    "description": "Updated IANA time zone string (e.g. `\"Asia/Kolkata\"`)."
                   }
                 }
               },
