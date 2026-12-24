@@ -90,12 +90,14 @@
         "groups": [
           {
             "group": "Overview",
+            "icon": "book-open",
             "pages": [
               "api-reference/introduction"
             ]
           },
           {
             "group": "Programs",
+            "icon": "briefcase",
             "pages": [
               "POST /api/programs",
               "GET /api/programs",
@@ -113,6 +115,7 @@
           },
           {
             "group": "Promoters",
+            "icon": "bullhorn",
             "pages": [
               "POST /api/programs/{program_id}/promoters",
               "POST /api/programs/{program_id}/promoters/{promoter_id}/register",
@@ -139,6 +142,7 @@
           },
           {
             "group": "Users & Members",
+            "icon": "users",
             "pages": [
               "POST /api/users/signup",
               "POST /api/users/login",
@@ -166,6 +170,7 @@
           },
           {
             "group": "Circles",
+            "icon": "circle-nodes",
             "pages": [
               "POST /api/programs/{program_id}/circles",
               "GET /api/programs/{program_id}/circles",
@@ -179,6 +184,7 @@
           },
           {
             "group": "Links",
+            "icon": "link",
             "pages": [
               "POST /api/programs/{program_id}/promoters/{promoter_id}/links",
               "GET /api/programs/{program_id}/promoters/{promoter_id}/links",
@@ -188,6 +194,7 @@
           },
           {
             "group": "Functions & Webhooks",
+            "icon": "bolt",
             "pages": [
               "POST /api/programs/{program_id}/functions",
               "GET /api/programs/{program_id}/functions",
@@ -208,6 +215,7 @@
           },
           {
             "group": "API Keys",
+            "icon": "key",
             "pages": [
               "POST /api/programs/{program_id}/api-keys",
               "GET /api/programs/{program_id}/api-keys",
@@ -219,6 +227,7 @@
           },
           {
             "group": "Signups & Purchases",
+            "icon": "cart-shopping",
             "pages": [
               "POST /api/signups",
               "POST /api/purchases"
