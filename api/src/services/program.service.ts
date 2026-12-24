@@ -1,4 +1,5 @@
 import {
+	BadRequestException,
 	ConflictException,
 	ForbiddenException,
 	Injectable,
@@ -37,7 +38,7 @@ import { ReferralConverter } from 'src/converters/referral.converter';
 import { ReferralUserConverter } from 'src/converters/referralUser.converter';
 import { stringify } from 'csv-stringify';
 import { PassThrough, Transform } from 'node:stream';
-import { BadRequestException, JSONObject, LoggerFactory } from '@org-quicko/core';
+import { JSONObject, LoggerFactory } from '@org-quicko/core';
 import { ProgramAnalyticsWorkbookConverter } from '../converters/program/program_analytics.workbook.converter';
 import { PromoterAnalyticsConverter } from '../converters/promoter/promoter_analytics.workbook.converter';
 import { ProgramSummaryViewWorkbookConverter } from '../converters/program/program_summary_view.workbook.converter';
@@ -446,6 +447,17 @@ export class ProgramService {
 		if (!programUserResult) {
 			this.logger.error(`Error. User ${userId} not found in Program ${programId}.`);
 			throw new NotFoundException(`Error. User ${userId} not found in Program ${programId}.`);
+		}
+
+		const activeAdmins = await this.programUserRepository.findBy({
+			programId,
+			role: In([userRoleEnum.ADMIN, userRoleEnum.SUPER_ADMIN]),
+			status: statusEnum.ACTIVE,
+		});
+
+		if (activeAdmins.length === 1 && activeAdmins[0].userId === userId) {
+			this.logger.error(`Error. Cannot remove user ${userId}, the only admin/super admin in Program ${programId}.`);
+			throw new BadRequestException(`Error. Cannot remove the only admin/super admin in the program`);
 		}
 
 		await this.programUserRepository.update(
