@@ -75,7 +75,7 @@ Cliq is a self-hosted affiliate software solution designed for startups. It enab
 ├── lib/                # core, client and sheet-core npm packages
 ├── e2e/                # Playwright tests
 ├── docs/               # Documentation site
-├── resources/          # Postman collections and test cases
+├── resources/          # OpenAPI specification, Postman collections and test cases
 ├── docker-compose.yml
 ├── Dockerfile
 └── README.md
@@ -84,7 +84,7 @@ Cliq is a self-hosted affiliate software solution designed for startups. It enab
 
 ## Resources 📦
 
-The `resources/json/` directory contains Postman collections and their test case data.
+The `resources/json/` directory contains the OpenAPI specification (`openapi.json`), and Postman collections with their test case data.
 
 
 ## Getting Started 🏁
