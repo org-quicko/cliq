@@ -27,7 +27,6 @@ api/
 ├── common/             # Excel workbooks
 ├── test/               # Integration and end-to-end tests
 ├── scripts/            # Docker entrypoint (runs migrations)
-├── openapi-lock.json
 ├── package.json
 ├── nest-cli.json
 └── README.md
