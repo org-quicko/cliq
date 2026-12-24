@@ -8,7 +8,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, FindOptionsRelations, DataSource, FindOptionsWhere, ILike } from 'typeorm';
 import { AddPromoterToCircleDto, CreateCircleDto, SwitchCircleDto, UpdateCircleDto } from '../dtos';
-import { Circle, CirclePromoter } from '../entities';
+import { Circle, CirclePromoter, Function } from '../entities';
 import { memberRoleEnum } from '../enums';
 import { ProgramService } from './program.service';
 import { CircleConverter } from '../converters/circle.converter';
@@ -28,6 +28,8 @@ export class CircleService {
 		private readonly circleRepository: Repository<Circle>,
 		@InjectRepository(CirclePromoter)
 		private readonly circlePromoterRepository: Repository<CirclePromoter>,
+		@InjectRepository(Function)
+		private readonly functionRepository: Repository<Function>,
 
 		@Inject(forwardRef(() => ProgramService))
 		private programService: ProgramService,
@@ -272,6 +274,16 @@ export class CircleService {
 	 */
 	async deleteCircle(circleId: string) {
 		this.logger.info('START: deleteCircle service');
+
+		const hasPromoters = await this.circlePromoterRepository.existsBy({ circleId });
+		const hasFunctions = await this.functionRepository.existsBy({ circle: { circleId } });
+		if (hasPromoters || hasFunctions) {
+			this.logger.error(`Error. Cannot delete circle ${circleId} because it still has promoters or functions.`);
+			throw new BadRequestException(
+				`Error. Cannot delete circle because it still has promoters or functions. Remove them first.`,
+			);
+		}
+
 		await this.circleRepository.delete({
 			circleId,
 		});

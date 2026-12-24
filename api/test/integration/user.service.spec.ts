@@ -379,5 +379,53 @@ describe('UserService (integration)', () => {
 				});
 			expect(membership.status).toBe(statusEnum.INACTIVE);
 		});
+
+		it('the only super admin cannot leave when the program has no other admin', async () => {
+			const { program } = await createProgram(dataSource);
+			await dataSource
+				.getRepository(ProgramUser)
+				.delete({ programId: program.programId });
+			const superAdmin = await createUser(dataSource);
+			await addUserToProgram(
+				dataSource,
+				superAdmin,
+				program,
+				userRoleEnum.SUPER_ADMIN,
+			);
+
+			await expect(
+				service.leaveProgram(superAdmin.userId, program.programId),
+			).rejects.toBeInstanceOf(BadRequestException);
+
+			const membership = await dataSource
+				.getRepository(ProgramUser)
+				.findOneByOrFail({
+					programId: program.programId,
+					userId: superAdmin.userId,
+				});
+			expect(membership.status).toBe(statusEnum.ACTIVE);
+		});
+
+		it('an admin who already left does not count as a remaining admin', async () => {
+			const { program } = await createProgram(dataSource);
+			await dataSource
+				.getRepository(ProgramUser)
+				.delete({ programId: program.programId });
+			const first = await createUser(dataSource);
+			const last = await createUser(dataSource);
+			for (const admin of [first, last]) {
+				await addUserToProgram(
+					dataSource,
+					admin,
+					program,
+					userRoleEnum.ADMIN,
+				);
+			}
+			await service.leaveProgram(first.userId, program.programId);
+
+			await expect(
+				service.leaveProgram(last.userId, program.programId),
+			).rejects.toBeInstanceOf(BadRequestException);
+		});
 	});
 });

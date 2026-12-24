@@ -1607,7 +1607,7 @@ export class PromoterService {
 			SELECT 
 				c.commission_id,
 				c.conversion_type,
-				c.external_id,
+				c.reference_id,
 				c.amount,
 				c.created_at
 			FROM commission c
@@ -1633,7 +1633,7 @@ export class PromoterService {
 				cb(null, {
 					commission_id: row.commission_id,
 					type: row.conversion_type,
-					reference_id: row.external_id,
+					reference_id: row.reference_id,
 					commission: Number(row.amount).toString(),
 					created_at: formatDate(row.created_at),
 				});
