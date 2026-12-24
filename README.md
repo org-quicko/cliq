@@ -2,6 +2,8 @@
 
 Cliq is a self-hosted affiliate software solution designed for startups. It enables organizations to manage, track, and optimize their affiliate and promoter programs with ease. The platform provides a REST API, an admin portal, a promoter portal, and is built with scalability and maintainability in mind.
 
+**Documentation:** https://org-quicko-cliq.mintlify.site/
+
 
 ## Table of Contents 📚
 
@@ -20,6 +22,7 @@ Cliq is a self-hosted affiliate software solution designed for startups. It enab
     - [Frontend (Admin and Promoter Portals) 💻](#frontend-admin-and-promoter-portals--1)
     - [Docker 🐳](#docker-)
   - [Contributing 🤝](#contributing-)
+  - [Licence](#licence)
   - [Authors](#authors)
 
 
@@ -149,6 +152,10 @@ docker compose up -d
 ## Contributing 🤝
 
 Contributions are welcome! Please open issues or submit pull requests for improvements and bug fixes.
+
+## Licence
+
+AGPL-3.0-or-later. See [LICENSE](LICENSE).
 
 ## Authors
 - [Quicko Engineering](mailto:developer@quicko.org.in)

@@ -4,7 +4,7 @@
   "description": "Backend API for Cliq",
   "author": "Quicko <developer@quicko.org.in>",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "AGPL-3.0-or-later",
   "scripts": {
     "build": "nest build",
     "clean": "npm cache clean --force",

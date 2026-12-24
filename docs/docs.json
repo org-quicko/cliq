@@ -19,6 +19,11 @@
       "destination": "/"
     }
   ],
+  "seo": {
+    "metatags": {
+      "canonical": "https://org-quicko-cliq.mintlify.site"
+    }
+  },
   "contextual": {
     "options": ["copy", "view", "chatgpt", "claude", "perplexity"]
   },
