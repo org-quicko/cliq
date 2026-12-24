@@ -1772,6 +1772,20 @@
               }
             }
           },
+          "400": {
+            "description": "The circle still has promoters or functions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": 400,
+                  "message": "Error. Cannot delete circle because it still has promoters or functions. Remove them first."
+                }
+              }
+            }
+          },
           "401": {
             "description": "Missing or invalid credentials.",
             "content": {
@@ -1796,20 +1810,6 @@
                 "example": {
                   "code": 403,
                   "message": "Forbidden resource"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "The circle still has promoters or functions.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ServerError"
-                },
-                "example": {
-                  "statusCode": 500,
-                  "message": "Internal server error"
                 }
               }
             }
@@ -12711,7 +12711,7 @@
             }
           },
           "400": {
-            "description": "Bad Request — you cannot leave because the program would be left without an admin or super admin.",
+            "description": "You are the last active admin or super admin of the program.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12845,7 +12845,7 @@
             }
           },
           "400": {
-            "description": "Bad Request — called with a member token.",
+            "description": "The user is the last active admin or super admin of the program, or the request used a member token.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12853,7 +12853,7 @@
                 },
                 "example": {
                   "code": 400,
-                  "message": "Error. Must provide Program ID and either User ID or API Key-secret pair for performing action on object"
+                  "message": "Error. Cannot remove the only admin/super admin in the program"
                 }
               }
             }

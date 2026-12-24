@@ -445,6 +445,22 @@ describe('program users (e2e)', () => {
 
 			expect(await membership(stranger)).toBeNull();
 		});
+
+		it('keeps the last active admin of a program', async () => {
+			// An admin who already left must not count as a remaining admin.
+			await removeUser(admin, superAdmin).expect(200);
+
+			const response = await removeUser(admin, admin).expect(400);
+
+			expect(response.body.message).toMatch(/only admin/i);
+			const membership = await dataSource
+				.getRepository(ProgramUser)
+				.findOneByOrFail({
+					programId: program.programId,
+					userId: admin.userId,
+				});
+			expect(membership.status).toBe(statusEnum.ACTIVE);
+		});
 	});
 
 	/**

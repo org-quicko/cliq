@@ -256,6 +256,7 @@ export class ProgramController {
    * Remove user
    */
   @ApiResponse({ status: 204, description: 'No Content' })
+  @ApiResponse({ status: 400, description: 'Bad Request' })
   @ApiResponse({ status: 403, description: 'Forbidden' })
   @Permissions('remove_user', ProgramUser)
   @Delete(':program_id/users/:user_id')
