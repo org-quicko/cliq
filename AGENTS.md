@@ -8,7 +8,7 @@ This repository has separate npm packages, not a root npm workspace. Run npm com
 - `frontend/`: Angular workspace with `admin-portal`, `promoter-portal`, and the shared `org-quicko-cliq-ngx-core` library under `projects/`.
 - `lib/core/`, `lib/client/`, `lib/sheet-core/`: separately built TypeScript packages. `lib/sheet-core/generated/` is produced from schemas in `lib/sheet-core/resources/schemas/`.
 - `e2e/`: Playwright browser tests for the running API and portals.
-- `docs/`: Docusaurus documentation.
+- `docs/`: Mintlify documentation. `docs/openapi.json` is the source of the API reference; update it when an endpoint changes.
 
 Read the relevant package's `README.md` and `package.json` before changing its build, generation, or test flow. Use Node.js 22 for the API and CI-aligned work.
 
@@ -30,6 +30,6 @@ Run the checks relevant to the changed package, from that package's directory:
 | `frontend/` | `npm run build:admin`, `npm run build:promoter`, or `npm run build:org-quicko-cliq-ngx-core` for the affected project; `npm test` for relevant Angular tests |
 | `lib/core/`, `lib/client/`, `lib/sheet-core/` | `npm run build`; use package-specific test scripts where present |
 | `e2e/` | `npm run typecheck`, `npm test` |
-| `docs/` | `npm run typecheck`, `npm run build` |
+| `docs/` | `npx mint validate`, `npx mint broken-links` |
 
 API integration and HTTP tests use Testcontainers and need Docker. Browser tests need a running stack and Chromium; see `e2e/README.md` for local setup. CI runs API lint, unit, integration, and HTTP tests plus Playwright typechecking and browser tests (`.github/workflows/ci.yml`).
